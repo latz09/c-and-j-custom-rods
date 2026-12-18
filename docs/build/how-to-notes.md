@@ -221,6 +221,7 @@ Rod images on the in-stock cards (`RodCard`) and the rod product gallery (`Produ
 - **In the gallery the blend sits on the `motion.div`, not the `<img>`.** Framer's opacity and drag transform make that div a stacking context, which would cut a blend on the img off from the gradient.
 - **Never multiply on a dark background.** Glow images (alt text containing "glow") get the dark background and no blend. Add "glow" to the alt text of any new glow photo.
 - `ProductGallery` is shared with apparel. Blend is off unless `blend` is passed (only `RodProductDetail` passes it). Reels and builder images are not blended.
+- The home page featured product (`FeaturedProduct`) blends too. Its gradient goes dark at the bottom, so the bottom of the photo darkens a little.
 - White blanks blend too (checked Dec 18). `SKIP_BLEND_FOR_WHITE_BLANKS` turns that off.
 
 ### Editing photos in Shopify [Chris]

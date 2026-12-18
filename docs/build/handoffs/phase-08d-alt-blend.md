@@ -17,6 +17,7 @@
 | `components/sections/in-stock-rods/RodCard.js` | Changed | Multiply on the primary and hover images. `bg-light` added under the card gradient |
 | `components/sections/in-stock-rods/product-detail/ProductGallery.js` | Changed | New `blend` prop (default off). Multiply on the main image's `motion.div` and on the thumbnails, skipped on glow images. `bg-light` under both light gradients (`LIGHT_BG`) |
 | `components/sections/in-stock-rods/product-detail/RodProductDetail.js` | Changed | Passes `blend` to both galleries (mobile and desktop) |
+| `components/sections/home-page/FeaturedProduct.js` | Changed | Multiply on the home page featured product image and its hover image, glow skipped. Its gradient is opaque (#c4c4c4 to #383838), so no `bg-light` needed. Multiply darkens the lower part of the photo a little against the dark end. Checked on the current featured rod: reads fine |
 | `docs/build/guide-chris.md` | Changed | New "Product photos" section: Color background, white, never transparent |
 | `docs/build/how-to-notes.md` | Changed | How the blend works and what breaks it |
 | `docs/build/plan.md` | Changed | Tracker row 8D-alt |

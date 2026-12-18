@@ -1,6 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ButtonLink from '@/components/ui/ButtonLink';
+import {
+	BLEND_CLASS,
+	shouldBlendRodImages,
+} from '@/components/sections/in-stock-rods/rodImageBlend';
 
 const CATEGORY_PATHS = {
 	rods: '/shop/rods',
@@ -20,6 +24,12 @@ const FeaturedProduct = ({ featuredProduct, data }) => {
 	const galleryImages = featuredProduct.images?.edges?.map((e) => e.node) ?? [];
 	const primaryImage = featuredProduct.featuredImage ?? galleryImages[0];
 	const hoverImage = galleryImages.find((img) => img.url !== primaryImage?.url);
+	// Multiply blends white photo backgrounds into the gradient (see rodImageBlend.js). Skipped on
+	// glow photos, which would go black.
+	const blendClass = (img) =>
+		shouldBlendRodImages(featuredProduct) && !img?.altText?.toLowerCase().includes('glow')
+			? BLEND_CLASS
+			: '';
 
 	return (
 		<div className='bg-dark'>
@@ -37,7 +47,7 @@ const FeaturedProduct = ({ featuredProduct, data }) => {
 								alt={primaryImage.altText || featuredProduct.title}
 								fill
 								sizes='50vw'
-								className={`${IMAGE_HOVER_CLASSES} ${hoverImage ? 'group-hover:opacity-0' : ''}`}
+								className={`${IMAGE_HOVER_CLASSES} ${blendClass(primaryImage)} ${hoverImage ? 'group-hover:opacity-0' : ''}`}
 							/>
 						)}
 
@@ -47,7 +57,7 @@ const FeaturedProduct = ({ featuredProduct, data }) => {
 								alt={hoverImage.altText || featuredProduct.title}
 								fill
 								sizes='50vw'
-								className={`absolute inset-0 opacity-0 group-hover:opacity-100 ${IMAGE_HOVER_CLASSES}`}
+								className={`absolute inset-0 opacity-0 group-hover:opacity-100 ${IMAGE_HOVER_CLASSES} ${blendClass(hoverImage)}`}
 							/>
 						)}
 					</div>
