@@ -34,7 +34,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8B-2 | Docs: architecture doc, Jordan and Chris guides, CMS guide | 8B-1 | Done (markdown; CMS guide PDF and `cmsGuideUrl` are Jordan's) | `handoffs/phase-08b-2-docs.md` |
 | 8C-A | Preview push: change log + catalog (Chris's Dec 7 changes, Ice Reaper coming soon, in-stock catalog load) | 8B-2 | Done (Jordan ran the Shopify and Sanity steps, 55 rods live) | `handoffs/phase-08c-a-preview-push.md` |
 | 8C-B1 | Preview push: stock flag off, builder defaults, lead time and returns text | 8C-A | Built, Jordan runs `builder-defaults`. Hero blocked (file missing) | `handoffs/phase-08c-b1-preview-push.md` |
-| 8C-B2 | Preview push: hero, mobile pass, remaining copy | 8C-B1 | Not started | |
+| 8C-B2 | Preview push: mobile pass, remaining copy (hero handled by Jordan separately) | 8C-B1 | Done (Jordan: clear fake phone in Studio, copy typo fixes) | `handoffs/phase-08c-b2-preview-push.md` |
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Not started | |
 | 9 | Promotions (automated collections + Sanity promo + popup) and the free shipping bar | 8B-3 + client answers | Not started, see `open-items.md` | |
 | 10 | Cart upsells A and B | 9, and only if sold | Not started, see `open-items.md` | |
