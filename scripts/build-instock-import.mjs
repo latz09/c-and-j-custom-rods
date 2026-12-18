@@ -24,7 +24,7 @@ const DEFAULT_EXPORT_PARENT = 'C:/LatzWebDesign/INFO/Clients/Active/2026/c-and-j
 const DEFAULT_OUT = 'C:/LatzWebDesign/INFO/Clients/Active/2026/c-and-j/cj-export/instock-import'
 const OLD_PROJECT_ID = 'xov8qqkx' // old Sanity project, image CDN only (read-only, public)
 
-const VENDOR = 'C&J Custom Rods'
+const VENDOR = 'cj-custom-rods'
 const PRODUCT_TYPE = { ice: 'Ice Rod', 'open-water': 'Open Water Rod' }
 const SKU_PREFIX = 'IS' // in-stock SKUs look like IS-HH-01. Never equal to a series slug (those are Custom Rod Build SKUs)
 const STATUS = 'draft' // never change this to active in the file. Review in Shopify, then publish
