@@ -1,6 +1,6 @@
 # Open items from the Sept 2 client meeting
 
-**Last updated:** Nov 20, 2026
+**Last updated:** Dec 18, 2026
 
 Everything the Sept 2 meeting left open that is not rod builder work. The builder is finished (Phases 5 to 7) and none of these were ever blocked by it. Original meeting context is the frozen `current/cj-consolidated-handoff-2026-09-02.md` in the claude.ai Project.
 
@@ -12,7 +12,25 @@ Everything the Sept 2 meeting left open that is not rod builder work. The builde
 | 2 | Free shipping threshold | Mechanism decided, needs a dollar number from Chris | Blocked by 1 | Phase 9 |
 | 3 | Promotions + homepage popup | Architecture solved, needs two answers from Chris | None | Phase 9 |
 | 4 | Cart upsells A and B | Priced, not sent | Sold or not before any work | Phase 10 |
-| 5 | Hero image, reviews, blank photos | Waiting on client | None | n/a |
+| 5 | Hero image, reviews, blank photos | Hero photo received, rest waiting on client | None | 8C-B |
+| 6 | Chris's Dec 7 change log (in-stock ice rods) | Code and import file built, Jordan runs Shopify and Sanity steps | None | 8C-A |
+
+---
+
+## 6. Chris's Dec 7 change log (in-stock ice rods)
+
+Received Dec 7, 2026. Handled in Phase 8C-A (`handoffs/phase-08c-a-preview-push.md` has the steps).
+
+| # | Change | Where it lives |
+|---|---|---|
+| 1 | Eyece Commander: "$229" to "starting at $129.99" (spelled "Eyece" on purpose) | The "$229" is most likely the hardcoded `Starting at $229.99` fallback on every in-stock series card with no Shopify products. Removed in code. Real prices come from Shopify variant prices once products exist |
+| 2 | Panfish Carbon: rename to **Carbon Crush**, "$229.99" to "starting at $124.99" | Display name in Sanity `rodSeries.name` only. The slug stays `panfish-carbon` (it is the Shopify tag and the Custom Rod Build SKU) |
+| 3 | Hog Whip: "$229.99" to "starting at $119.99" | Shopify variant prices (same as 1) |
+| 4 | Ice Reaper: new in-stock series, starting at $119.99, colors not sent yet | Sanity `inStockStatus: comingSoon` (card, no link, no price) until products exist |
+
+Still owed by Chris: Ice Reaper colors, extra reels, and a fuller change list.
+
+Also received: the hero photo (1290x490). Ask Chris for the camera original, it is too small to be sharp on a wide screen.
 
 ---
 
@@ -202,7 +220,7 @@ Reasoning, for Jordan not the client: these sit with the existing post-launch up
 
 ## 5. Waiting on client, nothing to do
 
-- **Hero image.** They were not sold on the current one and were sending options. Nothing to do until they arrive.
+- **Hero image.** One photo received (1290x490). Ask Chris for the camera original. Used in 8C-B.
 - **Reviews.** They are sending more. At least one per series was the ask.
 - **Blank color photos.** Still outstanding and now confirmed as a real gap: Phase 4 could not sample a swatch for **Seafoam** and **Titanium Chrome**, so both hex values in Sanity are guesses. Chase these two specifically, they are the only ones missing.
 
@@ -218,6 +236,12 @@ For whenever the next email or call happens. The numbered questions are the buil
 3. Promotions: how granular (sitewide, ice vs open water, single series)
 4. Promotions: how often, a couple of times a year or monthly (this one decides whether anything gets built)
 5. Cart upsells: yes or no on A, B, or both
+
+**Owed after Dec 7:**
+- Ice Reaper colors
+- The extra reels he mentioned
+- The fuller change list he said was coming
+- Camera original of the hero photo
 
 **Already owed, from `plan.md`:**
 - Question 13: contact page phone, location, hours

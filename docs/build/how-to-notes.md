@@ -185,3 +185,20 @@ Use them independently. A series can be live in the builder and hidden from in-s
 
 ### Seeing form submissions [Chris]
 Every message is emailed to the business address and also saved in Studio under Contact Form.
+
+---
+
+## In-stock catalog load (Phase 8C-A)
+
+### How in-stock card prices work [Both]
+- A series card's "Starting at" is the lowest variant price among that series' in-stock products in Shopify. There is no price typed into Sanity. To change it, change the product price in Shopify. A series with no products shows no price.
+- The Custom Rod Build base price (builder cards) is separate. In-stock and builder prices for the same series can differ, so change both if Chris wants them to match.
+
+### Loading rods in bulk [Jordan]
+- `scripts/build-instock-import.mjs` makes a draft-only Shopify CSV from the old listings. `scripts/check-shopify-rods.mjs` audits what is live and verifies an import. Steps are in `handoffs/phase-08c-a-preview-push.md`.
+- A CSV import with the overwrite box ticked replaces any product with the same handle. Leave it unticked.
+- A CSV cannot publish to the Headless channel. Do that in the admin afterwards, then run the verify check.
+- Run the import before the old Sanity project is deleted: product photos load from its CDN.
+
+### Renaming a series [Jordan]
+- Change the display name in Sanity (Rod Series, Series Name) only. The Series Tag and the Custom Rod Build SKU keep the old slug. Carbon Crush is `panfish-carbon`. `rename-series` in the CMS migration script does it from the command line.

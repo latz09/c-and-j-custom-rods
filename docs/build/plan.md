@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Nov 20, 2026 (Phase 8B-2 done)
+**Last updated:** Dec 18, 2026 (Phase 8C-A in progress)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -26,13 +26,15 @@ Update the Status and Handoff columns at the end of every phase.
 | 4 | Data migration into new Sanity | 3 + `cj-old-full.tar.gz` | Done in Sanity (Jordan: Studio checks, `sanity deploy`, manual content) | `handoffs/phase-04-data-migration.md` |
 | 5 | Builder logic (queries, pricing, validation) | 4 | Done | `handoffs/phase-05-builder-logic.md` |
 | 6A | Builder UI: landing/picker, builder shell, option sections | 5 | Done (unstyled, Jordan applies classnames) | `handoffs/phase-06a-builder-ui.md` |
-| 6B | Builder UI: summary card, mobile bar, add-to-cart button | 6A | Done (unstyled, cart call stubbed) | `handoffs/phase-06b-builder-summary.md` |
-| 6C | Builder styling: approximate first pass of landing and builder to Alyssa's screens, existing tokens and rod card patterns, basic mobile | 6B | Done (approximate, needs Jordan's browser pass) | `handoffs/phase-06c-builder-styling.md` |
+| 6B | Builder UI: summary card, mobile bar, add-to-cart button | 6A | Done (the cart call was wired in Phase 7) | `handoffs/phase-06b-builder-summary.md` |
+| 6C | Builder styling: approximate first pass of landing and builder to Alyssa's screens, existing tokens and rod card patterns, basic mobile | 6B | Done (styled, then tweaked by Jordan in later commits; mobile check still on the 8C-B list) | `handoffs/phase-06c-builder-styling.md` |
 | 7 | Checkout wiring + Shopify helper products | 2, 6B | Done (tested by Jordan) | `handoffs/phase-07-checkout.md` |
 | 8A | Preview-ready: cart drawer styling, code cleanup, polish sweep, contact placeholder, noindex check | 7 | Done (Jordan checks before sending Chris the URL) | `handoffs/phase-08a-preview-ready.md` |
 | 8B-1 | Contact form backend | 8A | Done (tested by Jordan) | `handoffs/phase-08b-1-contact-form.md` |
 | 8B-2 | Docs: architecture doc, Jordan and Chris guides, CMS guide | 8B-1 | Done (markdown; CMS guide PDF and `cmsGuideUrl` are Jordan's) | `handoffs/phase-08b-2-docs.md` |
-| 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8B-2 | Not started | |
+| 8C-A | Preview push: change log + catalog (Chris's Dec 7 changes, Ice Reaper coming soon, in-stock catalog load) | 8B-2 | In progress (code and import file built, Jordan runs the Shopify and Sanity steps) | `handoffs/phase-08c-a-preview-push.md` |
+| 8C-B | Preview push: builder defaults, hero, copy, mobile | 8C-A | Not started | |
+| 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Not started | |
 | 9 | Promotions (automated collections + Sanity promo + popup) and the free shipping bar | 8B-3 + client answers | Not started, see `open-items.md` | |
 | 10 | Cart upsells A and B | 9, and only if sold | Not started, see `open-items.md` | |
 
@@ -234,28 +236,31 @@ Goal: Chris can click around a Vercel preview for a few days. Looks finished, do
 
 ## Phase 8B: Finish-up + launch
 
-Split into three sessions: **8B-1** contact form (done; as built the route stayed in `pages/api/submitContactForm.js` and the email logo is `seoSettings.emailLogo`), **8B-2** docs and guides, **8B-3** Shopify research, launch checklist and analytics. `HIDE_EMPTY_STOCK_MESSAGING` stays on until the rod catalog is loaded.
+Split into three sessions: **8B-1** contact form (done; as built the route stayed in `pages/api/submitContactForm.js` and the email logo is `seoSettings.emailLogo`), **8B-2** docs and guides (done), **8B-3** Shopify research, launch checklist and analytics (not started). Two preview sessions, **8C-A** and **8C-B**, run first (below). `HIDE_EMPTY_STOCK_MESSAGING` stays on until the rod catalog is loaded.
+
+## Phase 8C: Preview push (before 8B-3)
+
+Goal: get the site as complete as possible for a client preview. Launch work (tax, real shipping, payments) is out of scope.
+
+**8C-A, change log + catalog.** Chris's Dec 7 change log (see `open-items.md` item 6), the Ice Reaper in-stock coming-soon card, and the in-stock catalog load (`scripts/build-instock-import.mjs` builds a draft-only Shopify CSV from the 57 old listings, `scripts/check-shopify-rods.mjs` audits and verifies). `HIDE_EMPTY_STOCK_MESSAGING` comes off after the import, only if every live series has stock. Handoff: `handoffs/phase-08c-a-preview-push.md`.
+
+**8C-B, builder defaults, hero, copy, mobile.** Scope set in the next session. Known inputs: the hero photo (1290x490, ask Chris for the camera original), builder defaults, copy and the mobile pass.
 
 **8B-2 as built (done):** `architecture.md`, `guide-jordan.md`, `guide-chris.md` and `cms-guide-builder-section.md` written in `docs/build/`. The CMS repo had no existing CMS guide to add a section to, so the builder section stands alone for Jordan to merge into the PDF. `cmsGuideUrl` is empty in the CMS repo's `sanity.config.jsx`; left empty until the PDF has a home. Details in `handoffs/phase-08b-2-docs.md`.
 
 **How-to guide (done in 8B-2)**
 - Turn `docs/build/how-to-notes.md` into two guides: one for Jordan (technical, how the whole system fits together) and one for Chris (plain language: base prices, adding series, Ice Reaper, what not to touch). Notes are added every phase.
 
-**Code cleanup**
-- Delete `test-shopify.js`, generated `public/sitemap*.xml`, rename `package.json` name from `starter-code`
-- Remove `HIDE_EMPTY_STOCK_MESSAGING` once the full catalog is in
-- CMS: fill `cmsGuideUrl`, add builder section to the CMS guide
-- Write a current architecture doc into `docs/build/` from the real codebase (replaces the frozen `architecture-schemas-queries-pageRoutes.md` in the claude.ai Project)
+**Code cleanup** (done in 8A and 8B-2 except where marked)
+- Done: `test-shopify.js` deleted, generated sitemap files gitignored, package renamed, architecture doc written
+- Moved to 8C-A: remove `HIDE_EMPTY_STOCK_MESSAGING` once the full catalog is in
+- Jordan's: fill `cmsGuideUrl` and host the CMS guide PDF (builder section is written)
 
-**Contact form backend (moved from Phase 1)**
-- `app/api/submitContactForm/route.js` with Resend (installed) + a react-email notification template
-- Fill `utils/email-configuration/client-config/clientConfig.js` (still the starter template: `CLIENT_NAME`, placeholder logo URL from another Sanity project)
-- Add **Inquiry type** select (Custom rod / In-stock rod / Reels / Other) and make phone required, per Alyssa's contact design
-- Swap `ContactFormPlaceholder` for `SubmitContactForm` in `app/contact/page.js`
-- Vercel env vars: Resend key, `CLIENT_EMAIL`
+**Contact form backend** (done in 8B-1)
+- The route is `pages/api/submitContactForm.js` (not `app/api/...`), with Resend and a react-email template. `clientConfig.js` is filled in, inquiry type and required phone are in, and `SubmitContactForm` replaced the placeholder. Resend key and `CLIENT_EMAIL` are Vercel env vars Jordan sets
 
 **Shopify / data**
-- Rest of rod catalog loaded. The old CMS has 57 in-stock listings (46 ice, 11 open water) with descriptions and 178 photos in the export, a possible source if Chris wants them carried over
+- Rest of rod catalog loaded: moved to 8C-A. The old CMS has 57 in-stock listings (46 ice, 11 open water) with descriptions and 178 photos, and Chris's Dec 7 change log asks for the in-stock catalog
 - Confirm reel metafield Storefront toggles (Bearings, Gear Ratio, Weight, Max Drag)
 - Shipping: comparison done, see `open-items.md` item 1. **Decided: Shopify native rates at checkout, C&J keeps Shippo for labels.** Live carrier rates at checkout need Advanced or Grow annual, so they are out on Basic
 - Set up shipping rates in Shopify per that decision: real weights on every Custom Rod Build variant and every physical product, a rate that works for one rod and for two, and a mixed cart test (build + reel + apparel). Shipping comes off the Custom Rod Build line only, Build Options is not physical
@@ -324,8 +329,12 @@ Not builder questions, but outstanding from the Sept 2 meeting and listed in ful
 
 ## Open questions for Alyssa
 
-1. Does the rod image in the left column swap with the selected blank color, or stay a fixed series photo?
-2. Mobile layout for the builder and landing page
-3. Builder title: "Custom Hole Hog" (ice mock) or plain series name (open water mock)?
-4. Coming-soon card: no link at all, or keep "Start building" pointing somewhere?
-5. Thread color warm / cool / neutral split: send the prototype file, or the list from it
+Questions 1 to 4 were answered by the Phase 6A decisions (not confirmed by Alyssa, but built and in use):
+
+1. ~~Rod image swap with blank color~~: fixed series photo
+2. ~~Mobile layout~~: single-column stacking with a sticky bottom bar (8C-B does the mobile pass)
+3. ~~Builder title~~: plain series name
+4. ~~Coming-soon card~~: no link
+5. Thread color warm / cool / neutral split: still open. Send the prototype file, or the list from it. The 35 / 23 / 5 split in Sanity is a fitted guess
+
+Chris's Dec 7 change log (the "Ice Reaper" and "Carbon Crush" items) answers builder questions 2 and 3 only for the in-stock side. See `open-items.md` item 6.

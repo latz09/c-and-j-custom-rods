@@ -117,11 +117,11 @@ function SeriesCard({ series: s, index }) {
 				</div>
 
 				<h4>{s.name}</h4>
-				{!isSeriesComingSoon && (
+				{/* No price line when the series has no Shopify products yet. This used to
+				    fall back to a hardcoded "$229.99", which showed on every empty card. */}
+				{!isSeriesComingSoon && price != null && (
 					<p className='mt-0.75 lg:mt-1 mb-1 lg:mb-1.5 text-paragraph-lg'>
-						{price != null
-							? `Starting at $${price.toFixed(2)}`
-							: 'Starting at $229.99'}
+						{`Starting at $${price.toFixed(2)}`}
 					</p>
 				)}
 
