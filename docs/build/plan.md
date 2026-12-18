@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 18, 2026 (Phase 8C-A in progress)
+**Last updated:** Dec 18, 2026 (Phase 8D-alt done)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -35,6 +35,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8C-A | Preview push: change log + catalog (Chris's Dec 7 changes, Ice Reaper coming soon, in-stock catalog load) | 8B-2 | Done (Jordan ran the Shopify and Sanity steps, 55 rods live) | `handoffs/phase-08c-a-preview-push.md` |
 | 8C-B1 | Preview push: stock flag off, builder defaults, lead time and returns text | 8C-A | Built, Jordan runs `builder-defaults`. Hero blocked (file missing) | `handoffs/phase-08c-b1-preview-push.md` |
 | 8C-B2 | Preview push: mobile pass, remaining copy (hero handled by Jordan separately) | 8C-B1 | Done (Jordan: clear fake phone in Studio, copy typo fixes) | `handoffs/phase-08c-b2-preview-push.md` |
+| 8D-alt | Rod photo blend fix: `mix-blend-multiply` on rod cards and the rod gallery instead of background removal (photo cleanup 8D-1/8D-2 parked, 8D-1 branch not merged) | 8C-B2 | Done (Jordan checks in the browser) | `handoffs/phase-08d-alt-blend.md` |
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Not started | |
 | 9 | Promotions (automated collections + Sanity promo + popup) and the free shipping bar | 8B-3 + client answers | Not started, see `open-items.md` | |
 | 10 | Cart upsells A and B | 9, and only if sold | Not started, see `open-items.md` | |

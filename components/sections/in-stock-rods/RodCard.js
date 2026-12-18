@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Arrow } from '@/components/ui/ButtonLink';
+import { BLEND_CLASS, shouldBlendRodImages } from './rodImageBlend';
 
 const CTA_CLASSES = 'px-0 text-dark group-hover:text-primary';
 
@@ -31,10 +32,12 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 	const galleryImages = product.images?.edges?.map((e) => e.node) ?? [];
 	const primaryImage = product.featuredImage ?? galleryImages[0];
 	const hoverImage = galleryImages.find((img) => img.url !== primaryImage?.url);
+	// Multiply blends white photo backgrounds into the card gradient (see rodImageBlend.js).
+	const imageClasses = `${IMAGE_HOVER_CLASSES} ${shouldBlendRodImages(product) ? BLEND_CLASS : ''}`;
 
 	return (
 		<div
-			className='bg-gradient-to-b from-light via-accent/0 to-accent/60 p-1.5 border border-[#D2D2D2] rounded animate-[fade-in-up_0.4s_ease-out_backwards]'
+			className='bg-light bg-gradient-to-b from-light via-accent/0 to-accent/60 p-1.5 border border-[#D2D2D2] rounded animate-[fade-in-up_0.4s_ease-out_backwards]'
 			style={{ animationDelay: `${index * 60}ms` }}
 		>
 			<Link href={`/shop/rods/${product.handle}`} className='group'>
@@ -61,7 +64,7 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 							src={primaryImage.url}
 							alt={primaryImage.altText || displayName}
 							fill
-							className={`${IMAGE_HOVER_CLASSES} ${hoverImage ? 'group-hover:opacity-0' : ''}`}
+							className={`${imageClasses} ${hoverImage ? 'group-hover:opacity-0' : ''}`}
 						/>
 					)}
 
@@ -70,7 +73,7 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 							src={hoverImage.url}
 							alt={hoverImage.altText || displayName}
 							fill
-							className={`absolute inset-0 opacity-0 group-hover:opacity-100 ${IMAGE_HOVER_CLASSES}`}
+							className={`absolute inset-0 opacity-0 group-hover:opacity-100 ${imageClasses}`}
 						/>
 					)}
 				</div>

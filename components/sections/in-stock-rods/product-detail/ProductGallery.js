@@ -3,10 +3,19 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
+import { BLEND_CLASS } from '../rodImageBlend';
 
 const isGlowImage = (img) => img?.altText?.toLowerCase().includes('glow');
 
-export default function ProductGallery({ images, title }) {
+// blend: multiply white photo backgrounds into the light gradient (rods only, see rodImageBlend.js).
+// Never on the dark glow background.
+const blendClass = (blend, img) => (blend && !isGlowImage(img) ? BLEND_CLASS : '');
+
+// bg-light under the gradient: the gradient's middle stop is transparent, and multiply needs an
+// opaque backdrop (the desktop gallery sits in a sticky wrapper, which is its own stacking context).
+const LIGHT_BG = 'bg-light bg-gradient-to-b from-light via-accent/0 to-accent/60';
+
+export default function ProductGallery({ images, title, blend = false }) {
 	const [activeIndex, setActiveIndex] = useState(0);
 	const activeImage = images[activeIndex];
 
@@ -31,7 +40,7 @@ export default function ProductGallery({ images, title }) {
 				className={`relative h-[24rem] 3xl:h-[32rem] border border-[#D2D2D2] rounded p-2 overflow-hidden transition-colors duration-500 ${
 					activeIsGlow
 						? 'bg-gradient-to-b from-dark via-dark to-dark/90 border-dark/0'
-						: 'bg-gradient-to-b from-light via-accent/0 to-accent/60 '
+						: LIGHT_BG
 				}`}
 			>
 				<AnimatePresence mode='sync' initial={false}>
@@ -46,7 +55,9 @@ export default function ProductGallery({ images, title }) {
 							dragConstraints={{ left: 0, right: 0 }}
 							dragElastic={0.2}
 							onDragEnd={handleDragEnd}
-							className='absolute inset-0 lg:cursor-default cursor-grab active:cursor-grabbing'
+							// Blend sits on the motion.div, not the img: its opacity/drag transform
+							// make it a stacking context, which would isolate a blend on the img.
+							className={`absolute inset-0 lg:cursor-default cursor-grab active:cursor-grabbing ${blendClass(blend, activeImage)}`}
 						>
 							<Image
 								src={activeImage.url}
@@ -94,14 +105,14 @@ export default function ProductGallery({ images, title }) {
 									} ${
 										glow
 											? 'bg-black'
-											: 'bg-gradient-to-b from-light via-accent/0 to-accent/60'
+											: LIGHT_BG
 									}`}
 								>
 									<Image
 										src={img.url}
 										alt={img.altText || title}
 										fill
-										className='object-contain'
+										className={`object-contain ${blendClass(blend, img)}`}
 										sizes='112px'
 									/>
 								</button>

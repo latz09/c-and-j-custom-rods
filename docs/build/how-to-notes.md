@@ -212,3 +212,17 @@ Every message is emailed to the business address and also saved in Studio under 
 - In Studio, Shop, Custom Rod Builder: Builder Copy has the lead time note and the returns note (both show under the builder options). Pricing Rules has the sticker max characters (default 20). Publish after editing.
 - The Returns Note field appears in Studio only after `sanity deploy` [Jordan].
 - `builder-defaults` in the CMS migration script writes these three to Sanity. It overwrites them, so run it only once.
+
+## Rod photo blend (Phase 8D-alt)
+
+### Why white photo backgrounds don't show as boxes [Jordan]
+Rod images on the in-stock cards (`RodCard`) and the rod product gallery (`ProductGallery`, main image and thumbnails) use `mix-blend-mode: multiply`, so white photo backgrounds take on the gradient behind them. Settings live in `components/sections/in-stock-rods/rodImageBlend.js`. Things that break it if edited:
+- **The gradient boxes need `bg-light` under the gradient.** The gradient's middle stop is transparent, and the desktop gallery sits in a sticky wrapper (its own stacking context), so without an opaque color the photo shows a lighter box.
+- **In the gallery the blend sits on the `motion.div`, not the `<img>`.** Framer's opacity and drag transform make that div a stacking context, which would cut a blend on the img off from the gradient.
+- **Never multiply on a dark background.** Glow images (alt text containing "glow") get the dark background and no blend. Add "glow" to the alt text of any new glow photo.
+- `ProductGallery` is shared with apparel. Blend is off unless `blend` is passed (only `RodProductDetail` passes it). Reels and builder images are not blended.
+- White blanks blend too (checked Dec 18). `SKIP_BLEND_FOR_WHITE_BLANKS` turns that off.
+
+### Editing photos in Shopify [Chris]
+Use "Color background" with white, never transparent. Shopify stores the edit as a JPG and a transparent JPG turns black. Already in `guide-chris.md`, Product photos.
+

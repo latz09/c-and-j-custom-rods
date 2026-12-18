@@ -76,6 +76,10 @@ Every message is emailed to the business address and also saved in Sanity under 
 
 Phone, location and hours on the Contact page are filled in Sanity (Contact Page, Business Info). Empty fields are hidden. Send Jordan the real ones, or fill them in yourself.
 
+## Product photos
+
+When you edit a product photo in Shopify (for example with the background remover), pick **Color background** and choose **white**. Never leave the background transparent: Shopify saves these photos as JPGs, and a transparent JPG turns the background black. The website blends white backgrounds into the page, so white looks clean.
+
 ## Please do not touch
 
 - **Custom Rod Build and Build Options in Shopify**, except base prices on Custom Rod Build. In particular do not:

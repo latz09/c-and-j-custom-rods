@@ -1,5 +1,6 @@
 import ProductTopInfo from './ProductTopInfo';
 import ProductGallery from './ProductGallery';
+import { shouldBlendRodImages } from '../rodImageBlend';
 import ProductSpecsAndCta from './ProductSpecsAndCta';
 import SeriesTestimonial from './SeriesTestimonial';
 
@@ -24,6 +25,7 @@ const RodProductDetail = ({
 	} = product;
 
 	const price = priceRange.minVariantPrice.amount;
+	const blendImages = shouldBlendRodImages(product);
 	const { short_description: shortDescription, ...specFields } =
 		metafields ?? {};
 	const specs = Object.entries(specFields).filter(([, value]) => value);
@@ -50,7 +52,7 @@ const RodProductDetail = ({
 					/>
 
 					<div className='lg:hidden'>
-						<ProductGallery images={galleryImages} title={title} />
+						<ProductGallery images={galleryImages} title={title} blend={blendImages} />
 					</div>
 
 					<ProductSpecsAndCta
@@ -64,7 +66,7 @@ const RodProductDetail = ({
 				</div>
 
 				<div className='hidden lg:block lg:order-1 lg:sticky lg:top-[13vh] lg:self-start'>
-					<ProductGallery images={galleryImages} title={title} />
+					<ProductGallery images={galleryImages} title={title} blend={blendImages} />
 				</div>
 			</div>
 
