@@ -6,7 +6,7 @@
 **Checks:** `npm run lint` passes (one old warning in `ApparelProductDetail.js`). `npm run build` was not run: it calls Shopify and Sanity. The two new scripts pass `node --check`. The import builder ran against the local export with 0 parse problems.
 
 ## Repo state
-- Frontend `latz09/c-and-j-custom-rods`: branch `phase-08c-preview-push-a` from `master` at `dba2a53`. Commit hash: see `git log` (committed at the end of the session). Not pushed.
+- Frontend `latz09/c-and-j-custom-rods`: branch `phase-08c-preview-push-a` from `master` at `dba2a53`. Commit `4c5cec0`. Not pushed.
 - CMS `latz09/c-and-j-custom-rods-cms`: branch `phase-08c-preview-push-a` from `main`, commit `20c6468` (`rename-series` command). Not pushed.
 
 ## What got built
