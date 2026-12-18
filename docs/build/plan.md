@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 18, 2026 (Phase 8C-A in progress)
+**Last updated:** Dec 18, 2026 (Phase 8D-1 done)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -35,6 +35,8 @@ Update the Status and Handoff columns at the end of every phase.
 | 8C-A | Preview push: change log + catalog (Chris's Dec 7 changes, Ice Reaper coming soon, in-stock catalog load) | 8B-2 | Done (Jordan ran the Shopify and Sanity steps, 55 rods live) | `handoffs/phase-08c-a-preview-push.md` |
 | 8C-B1 | Preview push: stock flag off, builder defaults, lead time and returns text | 8C-A | Built, Jordan runs `builder-defaults`. Hero blocked (file missing) | `handoffs/phase-08c-b1-preview-push.md` |
 | 8C-B2 | Preview push: mobile pass, remaining copy (hero handled by Jordan separately) | 8C-B1 | Done (Jordan: clear fake phone in Studio, copy typo fixes) | `handoffs/phase-08c-b2-preview-push.md` |
+| 8D-1 | Product photo cleanup, part 1: manifest + originals, background removal tooling, 8-image sample. No uploads | 8C-B2 | Done (Jordan reviews the sample) | `handoffs/phase-08d-1-photos.md` |
+| 8D-2 | Product photo cleanup, part 2: process all 179, host on a throwaway Sanity dataset, 1-product CSV test, full re-import, verify, cleanup | 8D-1 + sample approved | Not started | |
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Not started | |
 | 9 | Promotions (automated collections + Sanity promo + popup) and the free shipping bar | 8B-3 + client answers | Not started, see `open-items.md` | |
 | 10 | Cart upsells A and B | 9, and only if sold | Not started, see `open-items.md` | |
@@ -281,6 +283,22 @@ Goal: get the site as complete as possible for a client preview. Launch work (ta
 - Confirm `middleware.js` noindex only hits preview hosts
 - Full test pass incl. mobile
 - Vercel analytics events on builder steps + add-to-cart
+
+## Phase 8D: Product photo cleanup (in-stock rods)
+
+Goal: every photo on the 57 in-stock rods gets a background-removed version on the same square canvas, so rod cards and galleries look consistent. Reels, apparel and builder images are out of scope.
+
+**Changed Dec 18 (8D-1):** no Admin API. Shopify requires Partner ID verification to install a custom app, and Jordan is skipping that. Photos go back in through a CSV import with "Overwrite products with matching handles" instead of staged uploads.
+
+| # | File / step | What |
+|---|---|---|
+| 1 | `scripts/photos/fetch.mjs` | Manifest (rollback record) from the 8C-A import CSV (55 rods) + Storefront (2 older rods). Downloads originals |
+| 2 | `scripts/photos/process.py` | rembg + BiRefNet, thin-part rescue on light backgrounds, trim, 2000px square transparent WebP, edge-flush for close-ups. Mask cache |
+| 3 | `scripts/photos/host-sanity.mjs` | Uploads to a throwaway dataset `photo-staging` in `vx4e4v7t`. Cleanup = delete the dataset |
+| 4 | `scripts/photos/build-csv.mjs` | Handle, Title, Option1, Image Src / Position / Alt CSV. `--rollback` rebuilds the originals |
+| 5 | Shopify import | 1-product test first, then all. Then the 8C-A `check-shopify-rods.mjs --manifest` check |
+
+**Done when:** all 57 rods show the processed photos in the same order on the site, the throwaway dataset is deleted, and the rollback CSV is kept.
 
 ## Phase 9: Promotions and the free shipping bar (post-launch)
 

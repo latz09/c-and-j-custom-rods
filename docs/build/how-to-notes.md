@@ -212,3 +212,20 @@ Every message is emailed to the business address and also saved in Studio under 
 - In Studio, Shop, Custom Rod Builder: Builder Copy has the lead time note and the returns note (both show under the builder options). Pricing Rules has the sticker max characters (default 20). Publish after editing.
 - The Returns Note field appears in Studio only after `sanity deploy` [Jordan].
 - `builder-defaults` in the CMS migration script writes these three to Sanity. It overwrites them, so run it only once.
+
+## Product photo cleanup (Phase 8D)
+
+### How the clean rod photos are made [Jordan]
+- Tooling is in `scripts/photos/`. Output (originals, masks, processed WebP, compare sheets, manifest) is in `scripts/photos/output/`, which is gitignored. Back that folder up before deleting anything: `manifest.json` is the record of every original photo URL and order.
+- Python lives in `scripts/photos/.venv` (Python 3.10, rembg, BiRefNet model cached in `~/.u2net`, about 1 GB). Run with `scripts/photos/.venv/Scripts/python -I scripts/photos/process.py ...` from the repo root.
+- CPU only, about 1 to 1.5 minutes per photo. All 179 take roughly 3 to 4 hours. Masks are cached, so re-framing later takes seconds.
+- Canvas is 2000px square, transparent WebP. The rod card is square and crops anything else; the transparent background lets the card and gallery gradient show through. No CSS change needed.
+
+### Adding new in-stock rod photos later [Both]
+- For a matching look, new photos should be shot like the current ones: rod on a plain white background, portrait, whole rod or grip close-up. Jordan can run new photos through `process.py --handle <handle>` and upload them by hand in Shopify.
+- Glow rod photos are the exception: the product page gives them a dark background, matched by "glow" in the image alt text. Keep "glow" in the alt text for those.
+
+### Swapping photos with a CSV import [Jordan]
+- `build-csv.mjs` writes a CSV with only Handle, Title, Option1 Name/Value and the image columns. Title and Option1 are copied unchanged because Shopify needs Title, and dropping Option1 can recreate the variant.
+- Always import with "Overwrite products with matching handles". Never sort the CSV in a spreadsheet: rows lose their product and photos get lost.
+- `build-csv.mjs --rollback` makes the undo file from the original photo URLs.
