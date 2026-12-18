@@ -51,7 +51,8 @@ export const FETCH_BUILDER_SERIES_QUERY = `*[_type == "rodSeries" && slug == $sl
       stickerLabel,
       accentHelperText,
       stickerHelperText,
-      leadTimeNote
+      leadTimeNote,
+      returnsNote
     },
     pricingRules{
       iceLengths,

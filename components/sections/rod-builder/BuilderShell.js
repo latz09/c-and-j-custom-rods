@@ -209,6 +209,9 @@ const BuilderShell = ({ catalog, copy, rules, basePrice }) => {
 				{copy?.leadTimeNote && (
 					<p className='mt-2 text-caption'>{copy.leadTimeNote}</p>
 				)}
+				{copy?.returnsNote && (
+					<p className='mt-0.5 text-caption'>{copy.returnsNote}</p>
+				)}
 			</div>
 
 			<MobileBuildBar

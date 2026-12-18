@@ -16,11 +16,6 @@ const TOGGLE_OPTIONS_BY_SEASON = {
 	],
 };
 
-// TEMP: series with no Shopify products yet won't show "coming soon" /
-// "out of stock" messaging — treated as if stock exists. Flip to false
-// once the catalog's filled in.
-const HIDE_EMPTY_STOCK_MESSAGING = true;
-
 function startingPrice(products) {
 	const available = products.filter((p) => p.availableForSale);
 	const pool = available.length ? available : products;
@@ -64,14 +59,12 @@ function SeriesCard({ series: s, index }) {
 
 	const price = startingPrice(s.products);
 	const hasStock = s.products.some((p) => p.availableForSale);
-	// CMS "Coming soon" status: label and no link. Separate from the temporary
-	// empty-catalog inference below.
+	// CMS "Coming soon" status, or a live series that has no Shopify products:
+	// label and no link, so a card never leads to an empty series page.
 	const isSeriesComingSoon = s.inStockStatus === 'comingSoon';
-	const isComingSoon =
-		isSeriesComingSoon ||
-		(!HIDE_EMPTY_STOCK_MESSAGING && s.products.length === 0);
-	const Wrapper = isSeriesComingSoon ? 'div' : Link;
-	const wrapperProps = isSeriesComingSoon
+	const isComingSoon = isSeriesComingSoon || s.products.length === 0;
+	const Wrapper = isComingSoon ? 'div' : Link;
+	const wrapperProps = isComingSoon
 		? { className: 'group' }
 		: { href: `/shop/rods/${s.slug}`, className: 'group' };
 
@@ -119,7 +112,7 @@ function SeriesCard({ series: s, index }) {
 				<h4>{s.name}</h4>
 				{/* No price line when the series has no Shopify products yet. This used to
 				    fall back to a hardcoded "$229.99", which showed on every empty card. */}
-				{!isSeriesComingSoon && price != null && (
+				{!isComingSoon && price != null && (
 					<p className='mt-0.75 lg:mt-1 mb-1 lg:mb-1.5 text-paragraph-lg'>
 						{`Starting at $${price.toFixed(2)}`}
 					</p>

@@ -202,3 +202,13 @@ Every message is emailed to the business address and also saved in Studio under 
 
 ### Renaming a series [Jordan]
 - Change the display name in Sanity (Rod Series, Series Name) only. The Series Tag and the Custom Rod Build SKU keep the old slug. Carbon Crush is `panfish-carbon`. `rename-series` in the CMS migration script does it from the command line.
+
+## Builder defaults and empty series (Phase 8C-B1)
+
+### Series cards on In-Stock Rods [Both]
+- A series card shows "Coming soon" with no link when Sanity says Coming soon (In-Stock Rods Status), **or** when Shopify has no products tagged for that series. A series whose rods are all sold out still links and says "Out of stock". To launch a new series: add its rods in Shopify, publish to Headless, then set the status to Live.
+
+### Lead time, returns and sticker length [Chris]
+- In Studio, Shop, Custom Rod Builder: Builder Copy has the lead time note and the returns note (both show under the builder options). Pricing Rules has the sticker max characters (default 20). Publish after editing.
+- The Returns Note field appears in Studio only after `sanity deploy` [Jordan].
+- `builder-defaults` in the CMS migration script writes these three to Sanity. It overwrites them, so run it only once.
