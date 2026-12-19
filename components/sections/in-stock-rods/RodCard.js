@@ -33,7 +33,8 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 	const primaryImage = product.featuredImage ?? galleryImages[0];
 	const hoverImage = galleryImages.find((img) => img.url !== primaryImage?.url);
 	// Multiply blends white photo backgrounds into the card gradient (see rodImageBlend.js).
-	const imageClasses = `${IMAGE_HOVER_CLASSES} ${shouldBlendRodImages(product) ? BLEND_CLASS : ''}`;
+	const blendClass = shouldBlendRodImages(product) ? BLEND_CLASS : '';
+	const imageClasses = `${IMAGE_HOVER_CLASSES} ${blendClass}`;
 
 	return (
 		<div
@@ -73,7 +74,7 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 							src={hoverImage.url}
 							alt={hoverImage.altText || displayName}
 							fill
-							className={`absolute inset-0 opacity-0 group-hover:opacity-100 ${imageClasses}`}
+							className={`object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${blendClass}`}
 						/>
 					)}
 				</div>
