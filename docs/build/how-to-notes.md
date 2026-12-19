@@ -222,6 +222,7 @@ Rod images on the in-stock cards (`RodCard`) and the rod product gallery (`Produ
 - **Never multiply on a dark background.** Glow images (alt text containing "glow") get the dark background and no blend. Add "glow" to the alt text of any new glow photo.
 - `ProductGallery` is shared with apparel. Blend is off unless `blend` is passed (only `RodProductDetail` passes it). Reels and builder images are not blended.
 - The home page featured product (`FeaturedProduct`) blends too. Its gradient goes dark at the bottom, so the bottom of the photo darkens a little.
+- Both series cards blend too: the builder's `SeriesCard` and the local `SeriesCard` in `RodsBySeriesSection`.
 - White blanks blend too (checked Dec 18). `SKIP_BLEND_FOR_WHITE_BLANKS` turns that off.
 
 ### Editing photos in Shopify [Chris]

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import SanityImage from '@/components/ui/SanityImage';
 import { Arrow } from '@/components/ui/ButtonLink';
+import { BLEND_CLASS } from './rodImageBlend';
 
 const TOGGLE_OPTIONS_BY_SEASON = {
 	'open-water': [
@@ -74,7 +75,7 @@ function SeriesCard({ series: s, index }) {
 
 	return (
 		<div
-			className='bg-gradient-to-b from-light via-accent/0 to-accent/60 p-2 border border-[#D2D2D2] rounded animate-[fade-in-up_0.4s_ease-out_backwards]'
+			className='bg-light bg-gradient-to-b from-light via-accent/0 to-accent/60 p-2 border border-[#D2D2D2] rounded animate-[fade-in-up_0.4s_ease-out_backwards]'
 			style={{ animationDelay: `${index * 60}ms` }}
 		>
 			<Wrapper {...wrapperProps}>
@@ -105,7 +106,7 @@ function SeriesCard({ series: s, index }) {
 						image={s.previewImage}
 						alt={s.name}
 						preset='rodSeriesHero'
-						className='w-full h-auto rounded transition-transform duration-500 group-hover:scale-[0.975] group-hover:rotate-6'
+						className={`w-full h-auto rounded transition-transform duration-500 group-hover:scale-[0.975] group-hover:rotate-6 ${BLEND_CLASS}`}
 					/>
 				</div>
 

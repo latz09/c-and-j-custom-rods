@@ -2,12 +2,13 @@ import Link from 'next/link';
 import SanityImage from '@/components/ui/SanityImage';
 import { Arrow } from '@/components/ui/ButtonLink';
 import { formatPrice } from './formatPrice';
+import { BLEND_CLASS } from '@/components/sections/in-stock-rods/rodImageBlend';
 
 const WATER_TYPE_BADGE = { ice: 'Ice fishing', 'open-water': 'Open water' };
 
 // Same shell, badge, image and CTA treatment as the in-stock RodCard / series card.
 const CARD_CLASSES =
-	'flex flex-col h-full bg-gradient-to-b from-light via-accent/0 to-accent/60 p-1.5 border border-accent rounded animate-[fade-in-up_0.4s_ease-out_backwards]';
+	'flex flex-col h-full bg-light bg-gradient-to-b from-light via-accent/0 to-accent/60 p-1.5 border border-accent rounded animate-[fade-in-up_0.4s_ease-out_backwards]';
 
 const SeriesCard = ({ series, comingSoonLabel, index = 0 }) => {
 	const {
@@ -39,7 +40,7 @@ const SeriesCard = ({ series, comingSoonLabel, index = 0 }) => {
 					alt={name}
 					preset='rodSeriesCard'
 					sizes='(min-width: 1024px) 356px, 100vw'
-					className='w-full h-full object-contain transition-all duration-500 group-hover:scale-[0.975] group-hover:-rotate-[2.16deg]'
+					className={`w-full h-full object-contain transition-all duration-500 group-hover:scale-[0.975] group-hover:-rotate-[2.16deg] ${BLEND_CLASS}`}
 				/>
 			</div>
 
