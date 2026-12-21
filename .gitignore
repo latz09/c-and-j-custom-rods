@@ -47,5 +47,6 @@ next-env.d.ts
 
 # Script output (audit JSON)
 /scripts/output/
+/scripts/input/
 scripts/photos/.venv/
 scripts/photos/output/

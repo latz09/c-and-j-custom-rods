@@ -38,7 +38,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8D-alt | Rod photo blend fix: `mix-blend-multiply` on rod cards and the rod gallery instead of background removal (photo cleanup 8D-1/8D-2 parked, 8D-1 branch not merged) | 8C-B2 | Done (Jordan checks in the browser) | `handoffs/phase-08d-alt-blend.md` |
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Superseded by the Launch track (L1A to L5). Items mapped in "Launch track" below | |
 | L0 | Launch track planning (this plan section) | 8D-alt | Done | none (planning only, see the Launch track section) |
-| L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet, delete command (not run), inventory audit, 19-item reconcile | L0 + Admin API token | Not started | |
+| L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Not started | |
 | L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Not started | |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Not started | |
 | L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
@@ -296,7 +296,7 @@ Goal: get the site as complete as possible for a client preview. Launch work (ta
 Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9 and 10 stay post-launch.
 
 **What changed with Chris's replies**
-- Every in-stock rod is one of a kind (quantity always 1). Sold rods come off the site automatically: a Shopify Flow archives the rod when its inventory hits 0, and the site drops it (L1B on the next revalidate, L2 within seconds).
+- Every in-stock rod is one of a kind (quantity always 1). Sold rods come off the site automatically: at 0 inventory `availableForSale` goes false and the site drops the rod (L1B on the next revalidate, L2 within seconds through the webhook). A Shopify Flow also archives it, once Flow can be installed (see L2.4).
 - "Coming soon" goes away on the in-stock side. Every series page is always reachable and shows an empty state when it has no rods. Builder Coming soon (`builderStatus`, Ice Reaper) stays until Chris gives a base price.
 - Ice Reaper and Walleye Spinning have no in-stock listings yet. Chris will send some.
 - Done in the CMS by Chris or Jordan already: builder blanks limited per series, "Panger" changed to "Hog Whip" in the Carbon Crush copy, Eyece Commander series image swapped, Titanium Chrome close-up and Seafoam photo added.
@@ -308,12 +308,12 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 - `HIDE_EMPTY_STOCK_MESSAGING` is already gone from the code.
 - The series grid order comes from `getProductsByTagQuery` (`utils/shopify/getProductsByTagQuery.js`): `products(first: 50, query)` with no `sortKey`. Chris's numbering follows that order.
 - The cart already queries `merchandise.availableForSale`; nothing uses it yet.
-- Scripts only have the Storefront token. Delete and inventory tools need an Admin API token.
+- **No Admin API.** A custom app can't be installed on the client transfer store, so there is no Admin token. Scripts use the Storefront token only. Anything that writes to Shopify (deletes, inventory fixes) Jordan does by hand in Shopify admin or the bulk editor, from lists the scripts produce.
 
 **Shared rules for every L phase**
 - One phase per session, per `CLAUDE.md`: rundown first, branch `phase-l1a-instock-tools` (etc.) from `master`, same branch name in `../cms` when touched, handoff `handoffs/phase-l1a-instock-tools.md` (etc.), tracker updated.
 - Jordan does every dashboard step (Shopify admin, Flow, Sanity Studio, Vercel) and handles Chris. Code phases list those steps as **Jordan actions** in the handoff and never do them.
-- Scripts that change Shopify or Sanity default to a dry run and need an explicit `--confirm`. Claude never runs a destructive or writing command: Jordan runs it, or it runs only with his OK in that session.
+- No script writes to Shopify. Scripts that change Sanity default to a dry run and need an explicit `--confirm`. Claude never runs a destructive or writing command: Jordan runs it, or it runs only with his OK in that session.
 - Scripts load env with `node --env-file=.env.local` and never print tokens.
 
 **Where the 8B-3 items went**
@@ -332,10 +332,10 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 
 ### L1A: Housekeeping and in-stock tools
 
-**Goal:** confirm the CMS is deployed, give Jordan a numbered contact sheet that matches what Chris saw, and have the delete and inventory fix tools ready but not run.
+**Goal:** confirm the CMS is deployed, give Jordan a numbered contact sheet that matches what Chris saw, a delete list he works through by hand, and an inventory audit he fixes in the bulk editor. Storefront token only, no Admin API.
 
 **Needed from Jordan first**
-- A Shopify custom app Admin API token in `.env.local` as `SHOPIFY_ADMIN_ACCESS_TOKEN`, scopes `read_products`, `write_products`, `read_inventory`, `write_inventory`.
+- A Shopify product export CSV (all products, all fields) saved to `scripts/input/products_export.csv`.
 - Whether `sanity deploy` has been run since Dec 18.
 
 **Tasks**
@@ -343,18 +343,17 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 |---|---|---|
 | L1A.1 | `../cms/schemaTypes/rodSeries.js` + a patch command in the CMS migration script | Remove `comingSoon` from `inStockStatus` options (live / hidden). Dry-run-first command patches any `inStockStatus: comingSoon` doc (Walleye Spinning, Ice Reaper) to `live`. One `sanity deploy` after (ask first, Jordan runs). `builderStatus` untouched |
 | L1A.2 | `scripts/instock/removal-list.json` | Chris's list as data: series slug plus numbers, `all` or `allExcept`. Confirm the slugs for "open water Panfish" and "Bass" with Jordan |
-| L1A.3 | `scripts/instock/contact-sheet.mjs` | For each non-hidden series, call the same `getProductsByTagQuery` the series page uses (same query string, same `first`, no extra sort), number 1..n in that order. Writes `scripts/output/contact-sheet.html` (photo, title, handle, number, REMOVE marked in red) and `scripts/output/delete-handles.txt`. Numbering reflects the catalog today; if it changed since Chris looked, the photos are the check |
-| L1A.4 | `scripts/instock/shopifyAdmin.mjs` | Small Admin GraphQL helper (API 2026-07) |
-| L1A.5 | `scripts/instock/delete-rods.mjs` | Reads only `delete-handles.txt`, looks up each handle, prints title, handle, status and ID, refuses unknown handles, needs `--confirm` plus a typed `DELETE`, then `productDelete`. **Not run in this phase.** Jordan runs it after Chris confirms. Deletes are permanent |
-| L1A.6 | `scripts/instock/inventory-audit.mjs` | Every in-stock rod (tag `ice` or `open-water`, not the builder helpers) that is not inventory-tracked, not quantity 1, or set to continue selling when out of stock. Writes `scripts/output/inventory-audit.md`. `--fix` is a dry run, `--fix --confirm` applies: tracked on, policy DENY, quantity set to 1 only where it is above 1 (0 means sold: reported, never raised). Runs only with Jordan's OK |
-| L1A.7 | `docs/build/open-items.md` (new item 7) | Reconcile the 19-item "Confirm with Chris" list from `handoffs/phase-08c-b2-preview-push.md` against Chris's Dec 19 and 20 replies: resolved, partly resolved, still open. Include the contact page phone and hours and the shipping recommendation |
-| L1A.8 | Housekeeping | List `stash@{0}` (blend-wip) and the unmerged `phase-08d-photo-cleanup` branch for Jordan. Don't drop or delete |
+| L1A.3 | `scripts/instock/contact-sheet.mjs` | For each non-hidden series, call the same `getProductsByTagQuery` the series page uses (same query string, same `first`, no extra sort), number 1..n in that order. Writes `scripts/output/contact-sheet.html` (photo, title, handle, number, REMOVE marked in red) and `scripts/output/delete-list.md`: per series, number, product title, handle, and a Shopify admin search link for each (product search by handle or title) so Jordan can delete them by hand after Chris confirms. Numbering reflects the catalog today; if it changed since Chris looked, the photos are the check |
+| L1A.4 | `scripts/instock/inventory-audit.mjs` | Reads `scripts/input/products_export.csv` (read only, no API). Rows are grouped by Handle (the export repeats the handle on image rows, so only rows with variant data count). In-stock rods only: Tags include `ice` or `open-water`, builder helpers excluded (tag `builder`, `Custom Rod Build`, `Build Options`). Flags every rod where `Variant Inventory Tracker` isn't `shopify`, `Variant Inventory Qty` isn't 1, or `Variant Inventory Policy` is `continue`. Rods at 0 get their own section (sold or not restocked, never raised by default). Writes `scripts/output/inventory-audit.md` with title, handle and what's wrong, so Jordan can fix them in the bulk editor. Read the real column names from the CSV header before coding |
+| L1A.5 | `.gitignore` | `/scripts/input/` is ignored (added in L0, next to `/scripts/output/`). Confirm before saving the export. The export holds the whole catalog and never gets committed |
+| L1A.6 | `docs/build/open-items.md` (new item 7) | Reconcile the 19-item "Confirm with Chris" list from `handoffs/phase-08c-b2-preview-push.md` against Chris's Dec 19 and 20 replies: resolved, partly resolved, still open. Include the contact page phone and hours and the shipping recommendation |
+| L1A.7 | Housekeeping | List `stash@{0}` (blend-wip) and the unmerged `phase-08d-photo-cleanup` branch for Jordan. Don't drop or delete |
 
-**Files likely touched:** `scripts/instock/*` (new), `scripts/output/` (check it's gitignored), `../cms/schemaTypes/rodSeries.js`, the CMS migration script, `docs/build/open-items.md`, `docs/build/how-to-notes.md`.
+**Files likely touched:** `scripts/instock/*` (new), `.gitignore`, `../cms/schemaTypes/rodSeries.js`, the CMS migration script, `docs/build/open-items.md`, `docs/build/how-to-notes.md`.
 
-**Done when:** the contact sheet opens with photos and the right REMOVE marks, `delete-handles.txt` matches Chris's list, the delete and audit scripts dry-run cleanly, the audit report and the reconcile list are written, and the CMS branch is ready to deploy.
+**Done when:** the contact sheet opens with photos and the right REMOVE marks, `delete-list.md` matches Chris's list with a working admin link per rod, the audit report is written from the CSV (including the rods-at-0 section), the reconcile list is written, `scripts/input/` is gitignored, and the CMS branch is ready to deploy.
 
-**Jordan actions:** send Chris the contact sheet, run the delete after he confirms, OK the audit fix, `sanity deploy`, run the CMS patch command.
+**Jordan actions:** send Chris the contact sheet, delete the rods on `delete-list.md` by hand in Shopify admin after he confirms (permanent), fix the flagged rods in the bulk editor, `sanity deploy`, run the CMS patch command.
 
 ### L1B: Stock states (frontend)
 
@@ -369,7 +368,7 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 | L1B.2 | `app/shop/rods/[slug]/page.js` (+ `SeriesEmptyState.js` if needed) | Empty series: "None available right now, check back soon" plus a custom-build CTA. Reuse `CallToAction` / `customCtaBanner` if it fits |
 | L1B.3 | Series grid, `AllRodsSection`, `FeaturedProduct.js` (check) | Only `availableForSale` rods render. Starting price uses available rods only |
 | L1B.4 | `utils/shopify/getProductsByTagQuery.js`, `utils/shopify/getProductsByCollection.js` | Fixed newest-first order: `sortKey: CREATED_AT, reverse: true` on the products query, `sortKey: CREATED, reverse: true` on the in-stock rods collection (reels and apparel keep their order unless Jordan says otherwise). Chris's numbering is no longer needed after the L1A removals |
-| L1B.5 | `app/shop/rods/[slug]/not-found.js` + the page | Sold page. Copy: "This rod has sold or is no longer available" (unknown handles land here too), link to In-Stock Rods, CTA to build a custom rod. `notFound()` when the slug is neither a series nor a product, or the product has `availableForSale: false` (the gap before Flow archives it). 404 status, `robots: { index: false }`. The site-wide `app/not-found.js` stays for everything else |
+| L1B.5 | `app/shop/rods/[slug]/not-found.js` + the page | Sold page. Copy: "This rod has sold or is no longer available" (unknown handles land here too), link to In-Stock Rods, CTA to build a custom rod. `notFound()` when the slug is neither a series nor a product, or the product has `availableForSale: false` (the gap before Flow archives it, or the normal state while Flow isn't installed). 404 status, `robots: { index: false }`. The site-wide `app/not-found.js` stays for everything else |
 | L1B.6 | `CartLineItem.js`, `CartDrawer.js`, `lib/cart/cartHelpers.js` | A line whose `merchandise.availableForSale` is false, or that comes back without merchandise, shows "No longer available" with only a remove button. Checkout is disabled with a short note until it is removed. Check how Shopify returns an archived product's line and handle both shapes. Build lines untouched |
 | L1B.7 | `docs/build/guide-chris.md` | How sold rods leave the site, and that new rods show first |
 | L1B.8 | Checks | `npm run lint`, `npm run build`, browser check list for Jordan |
@@ -388,10 +387,10 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 | L2.1 | `utils/shopify/shopifyFetch.js` + the three catalog helpers | Add a `tags` option. `getProductsByTagQuery`, `getProductsByCollection` and `getProductByHandle` tag `shopify-catalog`. Cart and builder calls stay `no-store` |
 | L2.2 | `app/api/shopify-webhook/route.js` | Node runtime. Raw body via `req.text()`, HMAC-SHA256 base64 against `X-Shopify-Hmac-Sha256` with `crypto.timingSafeEqual`, 401 on mismatch. On `products/update`, `products/delete` and `inventory_levels/update`: `revalidateTag('shopify-catalog')`, `revalidatePath('/shop/rods', 'layout')` and `revalidatePath('/')`. Whole-catalog invalidation on purpose: inventory payloads carry no handle and the catalog is small. Return 200 fast |
 | L2.3 | Env var | `SHOPIFY_WEBHOOK_SECRET`, local and Vercel (Jordan sets) |
-| L2.4 | Flow recipe (docs, Jordan builds it) | First read the real tags, product types and collections of the two helper products (`Custom Rod Build`, `Build Options`), reels and apparel, so the exclusions match Shopify. Then write it out exactly. **Trigger:** "Product variant inventory quantity changed". Inventory hitting 0 only, never "order paid". **Condition (all must be true):** variant inventory quantity is 0 or less; product tags include `ice` or `open-water`; product tags do not include `builder`; product is not `Custom Rod Build` or `Build Options` (by ID or title); product is not a reel or apparel (by product type or collection). **Action:** "Archive product". Archiving a helper product would break builder checkout, which is why the exclusions are explicit even though the helpers are untracked |
-| L2.5 | `docs/build/guide-jordan.md`, `docs/build/how-to-notes.md`, handoff | The Flow recipe above. The three webhooks to add in Shopify admin (Settings > Notifications > Webhooks, JSON, URL `https://<domain>/api/shopify-webhook`) and where the signing secret is shown. Tests: (1) set a rod to 0, Flow archives it, it drops off within seconds; restore it (unarchive, set Active, re-check the Headless channel publish). (2) Set a reel and an apparel item to 0: they are **not** archived. Set them back. (3) A helper product is never touched |
+| L2.4 | Flow recipe (docs, Jordan builds it) | **Flow may not install on the client transfer store.** If it can't, the Flow setup moves to right after the store transfer in L5. Until then sold rods still drop off the site through `availableForSale` (L1B) and this webhook (`inventory_levels/update` fires at 0); they just aren't archived in Shopify. First read the real tags, product types and collections of the two helper products (`Custom Rod Build`, `Build Options`), reels and apparel, so the exclusions match Shopify. Then write it out exactly. **Trigger:** "Product variant inventory quantity changed". Inventory hitting 0 only, never "order paid". **Condition (all must be true):** variant inventory quantity is 0 or less; product tags include `ice` or `open-water`; product tags do not include `builder`; product is not `Custom Rod Build` or `Build Options` (by ID or title); product is not a reel or apparel (by product type or collection). **Action:** "Archive product". Archiving a helper product would break builder checkout, which is why the exclusions are explicit even though the helpers are untracked |
+| L2.5 | `docs/build/guide-jordan.md`, `docs/build/how-to-notes.md`, handoff | The Flow recipe above. The three webhooks to add in Shopify admin (Settings > Notifications > Webhooks, JSON, URL `https://<domain>/api/shopify-webhook`) and where the signing secret is shown. Tests: (1) set a rod to 0, it drops off within seconds (and Flow archives it, if installed); restore it (unarchive, set Active, re-check the Headless channel publish). (2) Set a reel and an apparel item to 0: they are **not** archived. Set them back. (3) A helper product is never touched |
 
-**Done when:** a signed test payload triggers the revalidation, a bad signature gets 401, the build passes, and the docs give Jordan every click, including the Flow and its reel and apparel no-archive test.
+**Done when:** a signed test payload triggers the revalidation, a bad signature gets 401, the build passes, and the docs give Jordan every click, including the Flow and its reel and apparel no-archive test (run now if Flow installs, else in L5).
 
 ### L3A: Launch prep, SEO and redirects
 
@@ -447,8 +446,8 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 **Tasks**
 | # | File / step | What |
 |---|---|---|
-| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (`NEXT_PUBLIC_SITE_URL`, Shopify Storefront and Admin tokens, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks pointed at the production URL; Flow on (inventory hits 0 only, rods only, helpers, reels and apparel excluded; re-run the reel and apparel no-archive test); Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `middleware.js` noindex only on preview hosts; Sanity CORS for the domain; sitemap submitted in Search Console |
-| L5.2 | Post-launch smoke test | Real order for an in-stock rod and a custom build, refund both. The sold rod drops off (Flow plus webhook). Contact form arrives. A sample of redirects. Sitemap and robots on the real domain |
+| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (`NEXT_PUBLIC_SITE_URL`, Shopify Storefront token, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks pointed at the production URL; Flow on (inventory hits 0 only, rods only, helpers, reels and apparel excluded; re-run the reel and apparel no-archive test). If Flow couldn't install on the transfer store, set it up right after the transfer, following the L2.4 recipe; Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `middleware.js` noindex only on preview hosts; Sanity CORS for the domain; sitemap submitted in Search Console |
+| L5.2 | Post-launch smoke test | Real order for an in-stock rod and a custom build, refund both. The sold rod drops off (webhook, and Flow archives it). Contact form arrives. A sample of redirects. Sitemap and robots on the real domain |
 | L5.3 | Final docs | `guide-chris.md`: adding an in-stock rod (quantity 1, tracked, continue selling off, tags, Headless channel), what happens when one sells, tax and shipping as Jordan set them, order handling. `guide-jordan.md`, `architecture.md`. A handoff for Chris |
 
 **Done when:** the checklist is complete, the smoke test passes on production, and the guides are final.
