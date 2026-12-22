@@ -1,0 +1,38 @@
+# Old candjcustomrods.com URLs, collected Dec 22, 2026 by following links on the live site.
+# The old site has no working /sitemap.xml. Lines starting with # are notes.
+#
+# NOT A COMPLETE LIST: individual rod pages are mostly missing, because the old series
+# pages don't expose those links. They all follow this pattern, so use wildcard redirects:
+#   /shop-rods/in-stock-rods/{ice-rods|open-water-rods}/{series}/{rod-slug}
+# Suggested target: the matching new series page, /shop/rods/{series}
+# Unknown or retired series (example: the old "Panger", now Hog Whip) need a fallback target.
+# Check every target against the real routes in the repo. Use permanent redirects, no chains.
+
+# Main pages
+https://candjcustomrods.com/
+https://candjcustomrods.com/who-we-are
+https://candjcustomrods.com/feedback
+https://candjcustomrods.com/get-in-touch
+https://candjcustomrods.com/legal/privacy-policy
+
+# Custom rods
+https://candjcustomrods.com/shop-rods/custom-rods
+https://candjcustomrods.com/shop-rods/custom-rods/ice-rods
+https://candjcustomrods.com/shop-rods/custom-rods/open-water-rods
+
+# In-stock landing pages
+https://candjcustomrods.com/shop-rods/in-stock-rods
+https://candjcustomrods.com/shop-rods/in-stock-rods/ice-rods
+https://candjcustomrods.com/shop-rods/in-stock-rods/open-water-rods
+
+# In-stock series
+https://candjcustomrods.com/shop-rods/in-stock-rods/ice-rods/hole-hog
+https://candjcustomrods.com/shop-rods/in-stock-rods/ice-rods/hog-whip
+https://candjcustomrods.com/shop-rods/in-stock-rods/ice-rods/eyece-commander
+https://candjcustomrods.com/shop-rods/in-stock-rods/ice-rods/panfish-carbon
+https://candjcustomrods.com/shop-rods/in-stock-rods/open-water-rods/panfish-spinning
+https://candjcustomrods.com/shop-rods/in-stock-rods/open-water-rods/bass-spinning
+https://candjcustomrods.com/shop-rods/in-stock-rods/open-water-rods/walleye-spinning
+
+# Individual rod (example of the pattern above)
+https://candjcustomrods.com/shop-rods/in-stock-rods/open-water-rods/bass-spinning/features-a-custom-cork-handle-with-seafoam-thread-wraps
