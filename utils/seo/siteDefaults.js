@@ -10,3 +10,7 @@ export const PRODUCTION_HOST = new URL(SITE_URL).host;
 
 // Share image when Sanity seoSettings.ogImage is empty. A copy of that Sanity image (1200x630).
 export const FALLBACK_OG_IMAGE = '/images/og-default.jpg';
+
+// Brand names for the Organization JSON-LD. The official spelling plus the ways people search it.
+export const SITE_NAME = 'C & J Custom Rods';
+export const SITE_ALTERNATE_NAMES = ['C and J Custom Rods', 'C&J Custom Rods'];
