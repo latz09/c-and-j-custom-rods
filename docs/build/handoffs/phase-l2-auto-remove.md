@@ -1,13 +1,13 @@
 # Phase L2 Handoff: Auto-remove on sale
 
 **Date:** 2026-12-22
-**Status:** Complete in code. Live setup and tests are Jordan's (`guide-jordan.md` section 9)
+**Status:** Complete. Live setup and tests passed on `c-and-j.latzwebdesign.com` (Jordan, Dec 22)
 **Next phase:** L3A, Launch prep: SEO and redirects
 
 ## Repo state at end of phase
-- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l2-auto-remove` (from `master` at `9f7c399f`). Commits: `4ab7f687` (old URL list for L3A), `02d7e06c` (cache tag, webhook route, test script), then the docs commit at the branch tip. Merged to `master`: pending (Jordan)
+- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l2-auto-remove` (from `master` at `9f7c399f`). Commits: `4ab7f687` (old URL list for L3A), `02d7e06c` (cache tag, webhook route, test script), then the docs commit at the branch tip. Merged to `master`: yes (`master` at `270cedfa`). Live results recorded on `phase-l2-live-results` (docs only)
 - CMS `latz09/c-and-j-custom-rods-cms`: untouched
-- Pushed: no
+- Pushed: `phase-l2-auto-remove` yes; `phase-l2-live-results` no
 
 ## What got built
 | File | New / Changed | What it does |
@@ -47,7 +47,10 @@ PASS  401 (expect 401)  no signature header
 ## Admin changes outside the code
 - `SHOPIFY_WEBHOOK_SECRET` in `.env.local` and Vercel: done (Jordan).
 - Flow installed on the transfer store: done (Jordan).
-- To do (Jordan), in this order (`guide-jordan.md` section 9): script against the branch preview with the bypass, merge and deploy, script against `https://c-and-j.latzwebdesign.com`, create the four webhooks, build the Flow, run live tests 1 to 7. Record the restock time and the Flow branch for the rod, reel and shirt.
+- `scripts/webhook-test.mjs` against `https://c-and-j.latzwebdesign.com` after the production deploy: 4 of 4 PASS (200 signed; 401 wrong secret, changed body, no signature). Done.
+- Four Shopify webhooks (Inventory level update, Product update, Product creation, Product deletion), JSON, `https://c-and-j.latzwebdesign.com/api/shopify-webhook`, **API version 2026-10**. Test notifications from all four accepted. Done (Jordan).
+- Flow "Archive sold in-stock rods" built and on, all 7 conditions as in the recipe. Done (Jordan).
+- At cutover (L5): repoint the four webhooks before `c-and-j.latzwebdesign.com` is redirected or removed; after the transfer, recheck Flow, webhooks and secret. To do (Jordan).
 
 ## Decisions made this phase
 - Topic ignored: any valid signed event refreshes everything (Jordan: refresh too much over missing a sold rod).
@@ -66,14 +69,25 @@ PASS  401 (expect 401)  no signature header
 ## Fallback if live restocks lag (option 1, not built)
 If restock test step 3 is consistently near 60 to 70 seconds while the sold step is fast, Shopify's search index is lagging the inventory change. Fix: in the route, after the refresh, use `after()` to wait about 10 seconds and then POST to its own URL with the same raw body, a fresh HMAC and a `x-cj-second-pass: 1` header. That request runs one refresh and schedules nothing. It is a new request, so its tags are new and get flushed. Needs `export const maxDuration = 30`. Prove it with the same 1 hour cache test (the value must change at about +10 seconds). Cost: one extra request per event. A protected preview needs the bypass for the self-call; production does not.
 
+## Live test results (Jordan, Dec 22, on `c-and-j.latzwebdesign.com`)
+Test rod: 32" Neon Orange Carbon Crush, Olive Drab Green Thread.
+| Test | Result |
+|---|---|
+| Sold rod (quantity 1 to 0) | Left the site quickly, showed the sold page, Flow archived it. Pass |
+| Restock (Active, 1, Headless) | Came back quickly. Exact seconds not recorded. **No fallback needed**: the single refresh is enough |
+| Reel at 0 | Not archived. Pass |
+| Shirt, every size at 0 | Not archived. Pass |
+| Builder helpers | Still Active; a custom build reaches checkout. Pass |
+| Test rod end state | Back to Active, quantity 1, Headless |
+
 ## How to verify
 1. `npm run lint`, `npm run build`.
 2. `npm start`, then `node --env-file=.env.local scripts/webhook-test.mjs`: four PASS lines, one `cleared shopify-catalog` log line.
 3. Live: `guide-jordan.md` section 9.
 
 ## Known issues / loose ends
-- Flow field paths (`productVariant / product / totalInventory`, `status`, `collections`) come from Shopify's docs and the Admin API, not the editor itself. If the picker names them differently, check before substituting.
-- Whether Shopify's search lags a restock is unmeasured until live test step 3.
+- Flow field paths: Jordan confirmed all 7 conditions match the recipe in the editor.
+- Restock lag: not timed, but the restock came back quickly in the live test, so the fallback above stays unbuilt.
 - Carried from L1B: dynamic-route 404s render on the client (L3A); no timeout on server-side Shopify calls (L3B.7); sitemap prints `latzwebdesign.com` (L3A); `ApparelProductDetail.js` lint warning (L3B.1).
 
 ## New open questions
@@ -81,6 +95,6 @@ If restock test step 3 is consistently near 60 to 70 seconds while the sold step
 - For Alyssa: none.
 
 ## Start of next phase
-- Prerequisites: `phase-l2-auto-remove` merged (it carries `docs/build/launch/old-urls.txt`). Live L2 tests ideally done, results added to this handoff.
+- Prerequisites: `phase-l2-live-results` merged (docs only). `docs/build/launch/old-urls.txt` is already on `master`.
 - First file: L3A in `docs/build/plan.md`.
 - Files the next session should read in the repo: `docs/build/plan.md` (L3A), this handoff, `docs/build/launch/old-urls.txt`.
