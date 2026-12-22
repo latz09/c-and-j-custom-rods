@@ -1,0 +1,12 @@
+{
+  "source": "Chris, Dec 20 2026: in-stock rods he no longer has. Numbered per series page, top row first, left to right, as the site showed them.",
+  "rules": "remove: list of numbers, or \"all\". keepOnly: remove everything except these numbers.",
+  "series": {
+    "panfish-carbon": { "label": "Carbon Crush", "remove": [1, 3, 8, 9, 10, 12, 25, 28] },
+    "eyece-commander": { "label": "Eyece Commander", "remove": "all" },
+    "hole-hog": { "label": "Hole Hog", "keepOnly": [3] },
+    "hog-whip": { "label": "Hog Whip", "remove": "all" },
+    "panfish-spinning": { "label": "Open water Panfish", "remove": [2, 3] },
+    "bass-spinning": { "label": "Open water Bass", "remove": [3, 4, 8] }
+  }
+}
