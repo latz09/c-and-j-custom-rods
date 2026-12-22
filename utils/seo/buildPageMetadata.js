@@ -57,9 +57,18 @@ export function metaDescription(text, fallback) {
 // og:url, so a gone page never points search engines at itself. Next adds noindex with the 404.
 export const notFoundMetadata = (title = 'Page not found') => ({ title })
 
+// "Title | Brand" from the Sanity template, unless the title already names the site.
+function withBrand(title, site) {
+	if (!site?.titleTemplate || (site.siteName && title.includes(site.siteName))) return title
+	return site.titleTemplate.replace('%s', title)
+}
+
 // Metadata for a Sanity-driven page. Page `seo` fields win; otherwise `fallbackTitle` (code) and the
 // site defaults. Without a fallbackTitle the site's default title is used as-is (home page).
-export async function buildPageMetadata({ slug, query, fallbackTitle }) {
+// `isRoot`: the home page shares the layout's segment, so the layout title template never applies
+// to it. Its Sanity title is run through the template here and passed as absolute, so <title>,
+// og:title and twitter:title all carry the brand name once.
+export async function buildPageMetadata({ slug, query, fallbackTitle, isRoot = false }) {
 	const [pageData, site] = await Promise.all([
 		fetchContent(query),
 		fetchSeoSettings(),
@@ -71,10 +80,14 @@ export async function buildPageMetadata({ slug, query, fallbackTitle }) {
 	// Most page queries return seo at the top level; the In-Stock Rods query nests it under `page`.
 	const seo = pageData?.seo ?? pageData?.page?.seo
 
+	const title = isRoot && seo?.title
+		? { absolute: withBrand(seo.title, site) }
+		: seo?.title ?? fallbackTitle ?? { absolute: site.defaultTitle }
+
 	return seoMetadata({
 		site,
 		path:        slug,
-		title:       seo?.title ?? fallbackTitle ?? { absolute: site.defaultTitle },
+		title,
 		description: seo?.description ?? site.defaultDescription,
 		image:       seo?.ogImage,
 		keywords:    seo?.keywords ?? site.keywords,

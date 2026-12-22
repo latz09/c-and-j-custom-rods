@@ -12,7 +12,7 @@ import AboutBlurb from '@/components/sections/home-page/AboutBlurb';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/', query: Q });
+	return BPM({ slug: '/', query: Q, isRoot: true });
 }
 
 // The CMS pick, if it's still for sale. A sold, archived or unset pick falls back to the newest
