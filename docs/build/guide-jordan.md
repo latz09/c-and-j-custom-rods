@@ -191,11 +191,12 @@ Flow does not bring a rod back. If an order is canceled or refunded, the rod sta
 
 ### Cutover (L5)
 Do this **before** `c-and-j.latzwebdesign.com` is redirected or removed:
-1. Decide the main production domain: the one that doesn't redirect (www or bare, whichever the other redirects to).
-2. Shopify > Settings > Notifications > Webhooks: edit all four webhooks to `https://<main domain>/api/shopify-webhook`. Shopify doesn't follow redirects, so a redirecting host would drop every event.
+1. Main production domain: `https://candjcustomrods.com` (no www, decided in L3A). In Vercel, www redirects to it.
+2. Shopify > Settings > Notifications > Webhooks: edit all four webhooks to `https://candjcustomrods.com/api/shopify-webhook` (never www). Shopify doesn't follow redirects, so a redirecting host would drop every event.
 3. `node --env-file=.env.local scripts/webhook-test.mjs https://<main domain>`: four PASS lines. A redirect shows as a FAIL with the address it went to.
 4. Send test notification on one webhook, and check the production logs.
 5. Only then redirect or remove `c-and-j.latzwebdesign.com`.
+6. SEO checks on the live domain: `curl -I https://candjcustomrods.com` has no `X-Robots-Tag`; `https://candjcustomrods.com/sitemap.xml` loads; spot-check a few old URLs from `docs/build/launch/redirect-map.md` (one 308, then the new page). Submit the sitemap in Search Console.
 
 After the store transfer: check Flow is still installed and the workflow is **On**, the four webhooks are still listed, and the secret on the Webhooks page still equals `SHOPIFY_WEBHOOK_SECRET` in Vercel. If it changed, update Vercel and redeploy.
 

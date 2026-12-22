@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 22, 2026 (L3A part 1)
+**Last updated:** Dec 22, 2026 (L3A done)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -41,7 +41,7 @@ Update the Status and Handoff columns at the end of every phase.
 | L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
 | L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done (browser checklist passed Dec 22; Jordan pushes and merges) | `handoffs/phase-l1b-stock-states.md` |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Done (live tests passed Dec 22 on `c-and-j.latzwebdesign.com`: webhooks, Flow, sold, restock, reel and shirt not archived) | `handoffs/phase-l2-auto-remove.md` |
-| L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Part 1 done on `phase-l3a-seo-redirects` (site URL, noindex by host, sitemap, metadata, site 404). Not started: home title brand (L3A.3b), redirects, webhook check, redirect map, wrap-up. Dynamic 404 SSR waits on Jordan | `handoffs/phase-l3a-seo-redirects.md` |
+| L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Done on `phase-l3a-seo-redirects` (not merged). Dynamic-route 404s render in the browser: accepted for launch | `handoffs/phase-l3a-seo-redirects.md` |
 | L3B | Cleanup, Lighthouse and accessibility pass, analytics events, final review checklist for Chris | L3A | Not started | |
 | L4 | Final review fixes (Chris's notes) | L3B + Chris's notes | Not started | |
 | L5 | Launch cutover: production checklist, smoke test, final docs and Chris handoff | L4 | Not started | |
@@ -416,6 +416,8 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 
 **Done when:** the build and `/sitemap.xml` use the real domain, the sitemap holds the dynamic routes, and every old URL in the list redirects or is in the no-match list.
 
+**As built:** all tasks on `phase-l3a-seo-redirects` (frontend only, two sessions). Site URL is the code constant `SITE_URL` (`utils/seo/siteDefaults.js`), no `NEXT_PUBLIC_SITE_URL`; Sanity `seoSettings.siteUrl` isn't read. Middleware noindexes every host except `candjcustomrods.com`. `next-sitemap` replaced by Next's `app/sitemap.js` and `app/robots.js`. Every route has a title, description, canonical and OG image; the home title runs the Sanity title through the template (`isRoot`), so the brand shows once. Organization JSON-LD: name "C & J Custom Rods", alternateName "C and J Custom Rods" and "C&J Custom Rods" (code constants). Site 404 restyled. Dynamic-route 404s (sold page, unknown reel, apparel, builder) still render in the browser: Next 15.5 behavior, status and noindex correct, **accepted for launch** (recheck after a Next upgrade). Redirects in `data/redirects/oldSiteRedirects.mjs` (308, one hop), guarded by a first-segment allowlist that fails the build. Old ice and open water pages go to `/shop/rods` and `/shop/custom`: no ice-only or open-water-only pages. Old-site text saved to `docs/build/launch/old-seo-baseline.md` with a gap list. Map and tests: `docs/build/launch/redirect-map.md`.
+
 ### L3B: Cleanup, quality pass, review checklist
 
 **Goal:** no dev leftovers, a clean Lighthouse and accessibility pass on the key pages, analytics on the builder, and a checklist Chris can follow.
@@ -454,7 +456,7 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 **Tasks**
 | # | File / step | What |
 |---|---|---|
-| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (`NEXT_PUBLIC_SITE_URL`, Shopify Storefront token, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks: all four repointed to the main production domain (the one that doesn't redirect) **before** `c-and-j.latzwebdesign.com` is redirected or removed, then `scripts/webhook-test.mjs` against it (`guide-jordan.md` section 9, Cutover); after the transfer: Flow still installed and On, webhooks still listed, the signing secret still equals `SHOPIFY_WEBHOOK_SECRET`; Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `middleware.js` noindex only on preview hosts; Sanity CORS for the domain; sitemap submitted in Search Console |
+| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (Shopify Storefront token, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks: all four repointed to the main production domain (the one that doesn't redirect) **before** `c-and-j.latzwebdesign.com` is redirected or removed, then `scripts/webhook-test.mjs` against it (`guide-jordan.md` section 9, Cutover); after the transfer: Flow still installed and On, webhooks still listed, the signing secret still equals `SHOPIFY_WEBHOOK_SECRET`; Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `curl -I https://candjcustomrods.com` shows no `X-Robots-Tag` (middleware noindexes every other host); old URLs redirect on the live domain (spot-check `docs/build/launch/redirect-map.md`); Shopify webhooks on the apex `https://candjcustomrods.com`, not www; Sanity CORS for the domain; sitemap submitted in Search Console |
 | L5.2 | Post-launch smoke test | Real order for an in-stock rod and a custom build, refund both. The sold rod drops off (webhook, and Flow archives it). Contact form arrives. A sample of redirects. Sitemap and robots on the real domain |
 | L5.3 | Final docs | `guide-chris.md`: adding an in-stock rod (quantity 1, tracked, continue selling off, tags, Headless channel), what happens when one sells, tax and shipping as Jordan set them, order handling. `guide-jordan.md`, `architecture.md`. A handoff for Chris |
 

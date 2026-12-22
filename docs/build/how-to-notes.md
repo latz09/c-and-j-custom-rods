@@ -275,7 +275,7 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 ### (Updated in L2) Timing [Both]
 - Since L2 the webhook clears the cache on every Shopify product or inventory change, so a sold rod leaves within seconds. The 70 second figure above is now the fallback if a webhook is missed.
 
-### All dynamic 404s render on the client [Jordan]
+### All dynamic 404s render on the client [Jordan] (accepted for launch, see L3A below)
 - Any `notFound()` from a dynamic route (`/shop/rods/[slug]`, reels, apparel, builder) returns 404 with `<html id="__next_error__">`: the body is filled in by JavaScript, not in the server HTML. Status and `noindex` are correct. Plain unknown URLs (no route) render on the server. Not caused by L1B; for L3A's 404 work.
 
 ## Auto-remove on sale (Phase L2)
@@ -298,3 +298,30 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 ### Cutover [Jordan]
 - Repoint all four webhooks to the main production domain (the one that doesn't redirect) **before** `c-and-j.latzwebdesign.com` is redirected or removed. Shopify doesn't follow redirects.
 - After the store transfer, check Flow is still on and the webhook secret hasn't changed.
+
+## Launch SEO and redirects (Phase L3A)
+
+### Site address [Jordan]
+- The site's public address is one code constant: `SITE_URL` in `utils/seo/siteDefaults.js` (`https://candjcustomrods.com`). Canonicals, `og:url`, JSON-LD, the sitemap and robots all build from it. No env var, on purpose: a wrong env var would break every canonical.
+- Sanity `seoSettings` > Site URL is **not read** by the site. Changing it does nothing.
+- The brand names in the Google business data (Organization JSON-LD) are code constants in the same file: "C & J Custom Rods", plus "C and J Custom Rods" and "C&J Custom Rods" as alternate names.
+
+### Which hosts get indexed [Jordan]
+- `middleware.js` sends `X-Robots-Tag: noindex, nofollow` on every host except `candjcustomrods.com`: localhost, previews, `*.vercel.app`, `c-and-j.latzwebdesign.com`, and www until Vercel redirects it. Nothing to switch off at launch.
+- Check after launch: `curl -I https://candjcustomrods.com` must show no `X-Robots-Tag`.
+
+### Sitemap [Both]
+- `/sitemap.xml` updates itself: series that are live, builder series that are live, rods for sale, reels and apparel. A sold rod drops out within seconds (the Shopify webhook). Hidden or Coming Soon series stay out. Nothing to maintain in Sanity.
+
+### Page titles and descriptions [Chris]
+- Each page's title and description come from its SEO fields in Sanity. If the title is empty, the site uses a built-in title (for example "In-Stock Rods"), and " | C & J Custom Rods" is added automatically: don't type the brand name into page titles.
+- The default description (Sanity SEO Settings) shows on pages with no description of their own, like the 404 page.
+- Rod, reel and apparel pages take their title, description and image from Shopify. Series pages take them from the series in Sanity.
+
+### Old site links [Both]
+- Old candjcustomrods.com links (old series pages, old rod pages, Who We Are, Feedback, Get in Touch) forward to the matching new page. Old rod pages go to their series page. The full list is `docs/build/launch/redirect-map.md`.
+- [Jordan] Rules live in `data/redirects/oldSiteRedirects.mjs`. The build fails on purpose if a rule starts with anything other than `shop-rods`, `who-we-are`, `feedback` or `get-in-touch`, so a redirect can never catch a live page or the Shopify webhook. To add a rule for another old path, add its first segment to `ALLOWED_FIRST_SEGMENTS`.
+
+### Sold page and other 404s [Jordan]
+- Dynamic 404s (a sold rod, an unknown reel, apparel or builder page) render in the browser, not in the server HTML. Status 404 and noindex are correct. Accepted for launch: a Next 15.5 behavior. Recheck after a Next upgrade. Unknown plain URLs (`/anything`) render on the server.
+- A for-sale rod should never show the sold page because of a Shopify problem: an error, timeout or throttled answer throws and shows the error page. Only a clean Shopify answer with no product shows the sold page. If you test locally after archiving and restoring a rod, delete `.next` first: an old cached "sold" answer can show once.

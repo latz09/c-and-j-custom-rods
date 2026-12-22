@@ -36,7 +36,7 @@ Every page uses `PageContainer`, `generateMetadata` via `BPM` (`buildPageMetadat
 | `/api/submitContactForm` | `pages/api/submitContactForm.js` | Pages Router API route (kept from the starter) |
 | `/api/shopify-webhook` | `app/api/shopify-webhook/route.js` | Shopify webhooks (L2): HMAC check, then clears the Shopify cache and every page |
 
-Other: `app/not-found.js`, `middleware.js` (adds `X-Robots-Tag: noindex, nofollow` on hosts ending `.vercel.app` or `.latzwebdesign.com`; a custom domain stays indexable), `next-sitemap` runs in `postbuild` and writes `public/sitemap*.xml` and `robots.txt` (gitignored).
+Other: `app/not-found.js` (site 404), `middleware.js` (adds `X-Robots-Tag: noindex, nofollow` on every host except `candjcustomrods.com`, `PRODUCTION_HOST` from `utils/seo/siteDefaults.js`; skips `/api/`, `_next/static`, `_next/image`, `favicon.ico`), `app/sitemap.js` and `app/robots.js` (Next built-in, on `SITE_URL`; sitemap lists static pages, live series, live builder series, available rods, reels and apparel), old-site redirects in `data/redirects/oldSiteRedirects.mjs` via `redirects()` in `next.config.mjs` (map: `docs/build/launch/redirect-map.md`). Site URL is the code constant `SITE_URL` in `utils/seo/siteDefaults.js`, not an env var.
 
 ## 3. Folder map
 
@@ -166,7 +166,6 @@ Names only. Values live in `.env.local` locally and in Vercel.
 | `SANITY_VIEWER_TOKEN` | Draft mode / visual editing |
 | `NEXT_PUBLIC_SANITY_STUDIO_URL`, `SANITY_STUDIO_PREVIEW_ORIGIN` | Studio links and preview origin |
 | `RESEND_API_KEY`, `CLIENT_EMAIL` | Contact form email |
-| `NEXT_PUBLIC_SITE_URL` | Sitemap and robots base URL |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console verification |
 
 ## 10. Platform gotchas
