@@ -6,7 +6,12 @@ import Link from 'next/link';
 import { useCart } from '@/components/cart/CartProvider';
 import CartLineItem from '@/components/cart/CartLineItem';
 import CartBuildItem from '@/components/cart/CartBuildItem';
-import { formatMoney, groupCartLines, hasUnavailableLines } from '@/lib/cart/cartHelpers';
+import {
+	checkoutUrlAfterRefresh,
+	formatMoney,
+	groupCartLines,
+	hasUnavailableLines,
+} from '@/lib/cart/cartHelpers';
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
@@ -25,19 +30,19 @@ export default function CartDrawer() {
 	}, []);
 
 	// Refetch right before leaving for Shopify, so a rod that sold since the drawer opened is
-	// caught here. If the refetch fails, go with the cart we have (Shopify checkout still won't
-	// sell a sold-out rod).
+	// caught here. refreshCart never throws and gives up after 5 seconds. Only a Shopify answer
+	// that flags a line keeps the customer here; a failed or slow refresh goes on to the
+	// checkout URL we already have (Shopify checkout won't sell a sold-out rod anyway).
 	async function goToCheckout(e) {
 		e.preventDefault();
 		if (checkingOut) return;
 		setCheckingOut(true);
-		const res = await refreshCart();
-		const fresh = res.ok ? res.cart : cart;
-		if (!fresh?.checkoutUrl || hasUnavailableLines(fresh.lines?.nodes)) {
+		const url = checkoutUrlAfterRefresh(await refreshCart(), cart);
+		if (!url) {
 			setCheckingOut(false);
 			return;
 		}
-		window.location.assign(fresh.checkoutUrl);
+		window.location.assign(url);
 	}
 
 	// Lock page scroll and close on Escape while open.

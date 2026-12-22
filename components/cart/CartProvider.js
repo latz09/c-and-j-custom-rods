@@ -18,8 +18,21 @@ import {
 	removeCartLinesAction,
 } from '@/app/actions/cart';
 import { addBuildToCart } from '@/app/actions/builder';
+import { fetchCartWithTimeout } from '@/lib/cart/cartHelpers';
 
 const CartContext = createContext(null);
+
+// Dev flag: force the cart refresh to fail ('fail') or never answer ('hang') to check that
+// Checkout still goes through. Only takes effect under `npm run dev`. Keep it null in commits.
+const FORCE_CART_REFRESH = null;
+
+function testableGetCart() {
+	if (process.env.NODE_ENV === 'development') {
+		if (FORCE_CART_REFRESH === 'fail') return Promise.reject(new Error('Forced cart refresh failure'));
+		if (FORCE_CART_REFRESH === 'hang') return new Promise(() => {});
+	}
+	return getCartAction();
+}
 
 export function CartProvider({ children }) {
 	const [cart, setCart] = useState(null);
@@ -33,22 +46,24 @@ export function CartProvider({ children }) {
 	// Load the existing cart once on mount.
 	useEffect(() => {
 		let active = true;
-		getCartAction().then((res) => {
-			if (active && res.cart) setCart(res.cart);
-		});
+		getCartAction()
+			.then((res) => {
+				if (active && res.cart) setCart(res.cart);
+			})
+			.catch(() => {}); // network drop: no cart shown yet, the drawer refetches on open
 		return () => {
 			active = false;
 		};
 	}, []);
 
 	// Fresh cart from Shopify, so a rod that sold while the tab was open shows as unavailable.
-	// Returns { ok, cart }. ok is false when the fetch failed; the current cart stays as it is.
+	// Returns { ok, cart } and never throws. ok is false on an error, a network drop or the
+	// 5 second timeout; the cart on screen then stays exactly as it is (never emptied).
 	const refreshCart = useCallback(async () => {
 		const startedAt = cartVersion.current;
-		const res = await getCartAction();
-		if (res.error) return { ok: false, cart: null };
-		if (startedAt === cartVersion.current) setCart(res.cart);
-		return { ok: true, cart: res.cart };
+		const res = await fetchCartWithTimeout(testableGetCart);
+		if (res.ok && startedAt === cartVersion.current) setCart(res.cart);
+		return res;
 	}, []);
 
 	// Opening the drawer refetches the cart (the drawer shows the cached cart until it lands).
