@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 22, 2026 (L2 done)
+**Last updated:** Dec 22, 2026 (L3A part 1)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -41,7 +41,7 @@ Update the Status and Handoff columns at the end of every phase.
 | L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
 | L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done (browser checklist passed Dec 22; Jordan pushes and merges) | `handoffs/phase-l1b-stock-states.md` |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Done (live tests passed Dec 22 on `c-and-j.latzwebdesign.com`: webhooks, Flow, sold, restock, reel and shirt not archived) | `handoffs/phase-l2-auto-remove.md` |
-| L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
+| L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Part 1 done on `phase-l3a-seo-redirects` (site URL, noindex by host, sitemap, metadata, site 404). Not started: home title brand (L3A.3b), redirects, webhook check, redirect map, wrap-up. Dynamic 404 SSR waits on Jordan | `handoffs/phase-l3a-seo-redirects.md` |
 | L3B | Cleanup, Lighthouse and accessibility pass, analytics events, final review checklist for Chris | L3A | Not started | |
 | L4 | Final review fixes (Chris's notes) | L3B + Chris's notes | Not started | |
 | L5 | Launch cutover: production checklist, smoke test, final docs and Chris handoff | L4 | Not started | |
