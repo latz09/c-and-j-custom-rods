@@ -23,9 +23,9 @@
 | `app/shop/rods/page.js` | Changed | Both rod fetches use `ROD_LIST_OPTIONS` |
 | `utils/shopify/shopifyFetch.js` | Changed | Throws on a non-OK HTTP status, so an outage can never read as "no product" |
 | `app/page.js` | Changed | Featured product: the Studio pick if for sale, else the newest available in-stock rod, else nothing |
-| `lib/cart/cartHelpers.js` | Changed | `isLineUnavailable` (variant unavailable, or no variant / product; build lines never), `hasUnavailableLines` |
-| `components/cart/CartProvider.js` | Changed | `refreshCart`, run on every `openCart`. A refresh that started before a mutation finished is dropped (can't restore a removed line) |
-| `components/cart/CartDrawer.js` | Changed | Checkout refetches the cart before redirecting, blocks with a note when a line is unavailable. Disabled button while blocked |
+| `lib/cart/cartHelpers.js` | Changed | `isLineUnavailable` (variant unavailable, or no variant / product; build lines never), `hasUnavailableLines`, `fetchCartWithTimeout` (5 s, never throws), `checkoutUrlAfterRefresh` |
+| `components/cart/CartProvider.js` | Changed | `refreshCart` (through `fetchCartWithTimeout`), run on every `openCart`. Only a Shopify answer replaces the cart. A refresh that started before a mutation finished is dropped (can't restore a removed line). Dev flag `FORCE_CART_REFRESH` ('fail' / 'hang', dev only, null in commits) |
+| `components/cart/CartDrawer.js` | Changed | Checkout refetches the cart before redirecting (`checkoutUrlAfterRefresh`), blocks with a note only when Shopify flags a line. Disabled button while blocked |
 | `components/cart/CartLineItem.js` | Changed | Unavailable line: dimmed image, title (no link), "No longer available", Remove only |
 | `scripts/instock/cart-line-check.mjs` | New | Read only. Prints the raw Storefront answer for each line of a cart (cart id from the `cj_cart_id` cookie) |
 | `scripts/instock/contact-sheet.mjs` | Changed | Comments only: it keeps the pre-L1B order on purpose (Chris's numbers) |
@@ -37,6 +37,18 @@
 - `products(sortKey: CREATED_AT)` without `reverse` and `collection.products(sortKey: CREATED)` without `reverse` both return **oldest first**. With `reverse: true` both return newest first (Carbon Crush: `16:22:01Z`, `16:22:00Z`, `16:21:59Z`...).
 - Both availability filters are accepted (no errors) and return the same 28 / 57 rods today, because nothing is at 0. That they actually drop a sold rod is checklist step 3.
 - `in-stock-rods` collection: 57 rods. The old `first: 50` was cutting off 7 on the All Rods grid. The built page now carries all 57.
+
+**Cart refresh, forced failure and hang** (node, against the real `lib/cart/cartHelpers.js`; the on-screen cart's URL is OLD, the fresh one FRESH)
+```
+PASS  forced failure (rejected call / network drop) ok=false -> https://shop/OLD  (0 ms)
+PASS  Shopify error result { error }             ok=false -> https://shop/OLD  (0 ms)
+PASS  forced hang (never answers)                ok=false -> https://shop/OLD  (5009 ms)
+PASS  slow answer (6 s, sold line) ignored       ok=false -> https://shop/OLD  (5015 ms)
+PASS  answer, all available (build line ok)      ok=true  -> https://shop/FRESH  (0 ms)
+PASS  answer, rod sold                           ok=true  -> stay in drawer  (0 ms)
+PASS  answer, line without merchandise           ok=true  -> stay in drawer  (1 ms)
+PASS  answer, cart expired (null)                ok=true  -> stay in drawer  (0 ms)
+```
 
 **Production build (`npm run build`, `next start -p 3100`), curl**
 ```
@@ -66,7 +78,7 @@ robots meta on an available rod page: none (indexable)
 - Newest first and the 250 limit apply to rods only, through `ROD_LIST_OPTIONS`. Reels and apparel unchanged (Jordan, Dec 22).
 - Empty-state build button respects `builderStatus` (Jordan, Dec 22).
 - Featured product falls back to the newest available rod instead of disappearing. If no rod is available, the section is left out (Collections below it still renders).
-- Cart refetches on open and before checkout (Jordan, Dec 22). If the pre-checkout refetch itself fails, it goes on with the cart it has: Shopify checkout still won't sell a sold-out variant.
+- Cart refetches on open and before checkout (Jordan, Dec 22), with a 5 second timeout (`CART_REFRESH_TIMEOUT_MS`). Checkout is blocked only when Shopify answers and flags a line. An error, a network drop or the timeout goes on to the checkout URL already on screen: Shopify checkout is the final stock check. A failed refresh on drawer open leaves the cart on screen as it is (Jordan, Dec 22).
 
 ## Deviations from the plan
 - `WaterTypeBadge.js` deleted, not trimmed (unused). Jordan OK'd.
@@ -86,6 +98,7 @@ Run against a production build (`npm run build`, then `npm start`, http://localh
 3. **Now set Hole Hog #3 to 0 in Shopify** (Products > the rod > Inventory > 0, save). Right away, without refreshing the page:
    - Open the cart drawer. Hole Hog #3 shows "No longer available" with only Remove. The note shows and Checkout is disabled. The other lines are normal.
    - Run `node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cookie value>"` and paste me the output. That's the real shape of a sold line.
+   - Optional, `npm run dev` only: set `FORCE_CART_REFRESH` in `components/cart/CartProvider.js` to `'hang'`, press Checkout with only available items: "Checking your cart..." for about 5 seconds, then Shopify checkout. `'fail'`: straight to checkout. Set it back to `null` (don't commit it).
 4. **Sold while the drawer was open.** Optional, needs a second rod. Open the drawer with a rod that's still for sale, set that rod to 0 in Shopify, then press Checkout. It should say "Checking your cart...", then show the line as unavailable and stay put. Set that rod back to 1 after.
 5. **Remove the sold line.** Checkout turns on immediately. Press it: Shopify checkout opens with the other rod, the build (both lines), the reel and the shirt. Don't pay; back out.
 6. **After about 90 seconds and two refreshes:**
@@ -104,7 +117,7 @@ Run against a production build (`npm run build`, then `npm start`, http://localh
 - **Every dynamic-route 404 renders on the client.** The sold page (and unknown reels, apparel and builder slugs, which already did this) come back as `404` with `<html id="__next_error__">`: the visible content is filled in by JavaScript from the page payload, not in the server HTML. Status and `noindex` are right, and a browser shows the page. Calling `notFound()` from `generateMetadata` too made no difference (tried, reverted). Plain unknown URLs render on the server. Carry to L3A (404 work).
 - **Timing:** a sold rod can still show for about 70 seconds (60 second Shopify data cache plus the 10 second page revalidate). Buying it in that window fails in the cart (flagged) or at Shopify checkout. L2's webhook closes it.
 - **Sold cart line shape:** not seen yet. The code handles both "variant with `availableForSale: false`" and "no variant / no product". Checklist step 3 gives the real answer. If an archived product's line just disappears from the cart, nothing more is needed.
-- No timeout on Shopify calls: a hung request ends in a function timeout (5xx), never the sold page.
+- No timeout on server-side Shopify calls: a hung request ends in a function timeout (5xx), never the sold page. Moved to L3B.7, with a branded `app/error.js` in L3B.6.
 - The sitemap build still prints `latzwebdesign.com` URLs (L3A).
 - Lint warning in `ApparelProductDetail.js`, carried to L3B.1.
 

@@ -427,9 +427,11 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 | L3B.2 | Lighthouse and accessibility | Home, a series page, a product page, the builder, the cart drawer. Fix contrast, labels, alt text, focus states, heading order, image sizes. Before and after scores in the handoff |
 | L3B.3 | Analytics events (from 8B-3) | Builder step completed, build added to cart, in-stock add to cart, checkout click. `track()` from `@vercel/analytics`, same naming style as the nav events |
 | L3B.4 | `docs/build/final-review-checklist.md` | Plain-language checklist for Chris covering every page and flow: home, In-Stock Rods, each series, a product, the sold page, reels, apparel, builder (ice and open water), cart, checkout with a test order, contact form, about, reviews, mobile. One checkbox per thing to look at, a notes line each |
+| L3B.6 | `app/error.js` (from L1B) | Branded error page with a retry button (`reset()`), matching the site. Shopify failures now return Next's plain 500 (on purpose: an outage must never show the sold page). After adding it: curl a made-up `/shop/rods/` handle against `npm run build && npm start` and confirm it still returns a real 404 with the sold page, and that a forced Shopify failure (bogus Storefront token, as in the L1B handoff) returns 500 with the new page |
+| L3B.7 | `utils/shopify/shopifyFetch.js` timeout (from L1B) | A sensible timeout on server-side Shopify calls (around 8 to 10 seconds, `AbortSignal.timeout`), so a hung request fails into the error page instead of running to the function limit. A timeout must throw, never read as "no product". Check it doesn't break the `next: { revalidate }` data cache (test a cached catalog read before and after). Cart calls are covered on the client already (5 second refresh timeout, L1B) |
 | L3B.5 | Handoff reminder | Jordan does the L5 Shopify tax, shipping and weight setup before sending the checklist, so checkout totals are real |
 
-**Done when:** lint and build are clean, scores are recorded, events fire in dev, and the checklist is ready to send.
+**Done when:** lint and build are clean, scores are recorded, events fire in dev, the checklist is ready to send, the branded error page shows on a forced Shopify failure while the sold page still returns 404, and server Shopify calls time out.
 
 ### L4: Final review fixes
 
