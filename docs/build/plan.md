@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 22, 2026 (L1B done)
+**Last updated:** Dec 22, 2026 (L2 built)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -40,7 +40,7 @@ Update the Status and Handoff columns at the end of every phase.
 | L0 | Launch track planning (this plan section) | 8D-alt | Done | none (planning only, see the Launch track section) |
 | L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
 | L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done (browser checklist passed Dec 22; Jordan pushes and merges) | `handoffs/phase-l1b-stock-states.md` |
-| L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Not started | |
+| L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Done in code (Jordan: preview script run, merge, 4 webhooks, Flow, live tests per `guide-jordan.md` section 9) | `handoffs/phase-l2-auto-remove.md` |
 | L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
 | L3B | Cleanup, Lighthouse and accessibility pass, analytics events, final review checklist for Chris | L3A | Not started | |
 | L4 | Final review fixes (Chris's notes) | L3B + Chris's notes | Not started | |
@@ -296,7 +296,7 @@ Goal: get the site as complete as possible for a client preview. Launch work (ta
 Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9 and 10 stay post-launch.
 
 **What changed with Chris's replies**
-- Every in-stock rod is one of a kind (quantity always 1). Sold rods come off the site automatically: at 0 inventory `availableForSale` goes false and the site drops the rod (L1B on the next revalidate, L2 within seconds through the webhook). A Shopify Flow also archives it, once Flow can be installed (see L2.4).
+- Every in-stock rod is one of a kind (quantity always 1). Sold rods come off the site automatically: at 0 inventory `availableForSale` goes false and the site drops the rod (L1B on the next revalidate, L2 within seconds through the webhook). A Shopify Flow also archives it (installed on the transfer store, see L2.4).
 - "Coming soon" goes away on the in-stock side. Every series page is always reachable and shows an empty state when it has no rods. Builder Coming soon (`builderStatus`, Ice Reaper) stays until Chris gives a base price.
 - Ice Reaper and Walleye Spinning have no in-stock listings yet. Chris will send some.
 - Done in the CMS by Chris or Jordan already: builder blanks limited per series, "Panger" changed to "Hog Whip" in the Carbon Crush copy, Eyece Commander series image swapped, Titanium Chrome close-up and Seafoam photo added.
@@ -396,6 +396,8 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 
 **Done when:** a signed test payload triggers the revalidation, a bad signature gets 401, the build passes, and the docs give Jordan every click, including the Flow and its reel and apparel no-archive test (run now if Flow installs, else in L5).
 
+**As built:** branch `phase-l2-auto-remove`. `shopifyFetch` tags every cached read `shopify-catalog` by default (`SHOPIFY_CATALOG_TAG`), so the three catalog helpers and the builder's cached prices need no edits. The route checks the HMAC, then on any valid event (topic ignored on purpose) runs `revalidateTag('shopify-catalog')` and `revalidatePath('/', 'layout')`: every page, not only `/shop/rods` and `/`. **One refresh per event:** a delayed second pass in `after()` was built and dropped, because Next 15.5 skips a repeat refresh of the same tag inside one request (logged, cleared nothing; tested). Fallback in the handoff if live restocks lag. Next is 15.5.23, so single-argument `revalidateTag` is right. `scripts/webhook-test.mjs` sends one signed and three bad requests, with an optional `VERCEL_PROTECTION_BYPASS`. Webhooks go to `https://c-and-j.latzwebdesign.com/api/shopify-webhook` (Production). **Flow changed from the recipe above:** trigger "Product variant out of stock" (tracked products only, 1+ to 0), action "Update product status" to Archived (there is no "Archive product" action), conditions on status ACTIVE, `totalInventory` <= 0, tags `ice`/`open-water`, no `builder` tag, the two helper IDs, and not in the `reels` or `apparel` collections; product type is not used (2 rods and all reels and apparel have none). Flow installed on the transfer store, so its build and the no-archive tests happen now. Full recipe, setup order, live tests and cutover: `guide-jordan.md` section 9. Details in `handoffs/phase-l2-auto-remove.md`.
+
 ### L3A: Launch prep, SEO and redirects
 
 **Goal:** the site is right for the real domain, and old candjcustomrods.com URLs land somewhere useful.
@@ -452,7 +454,7 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 **Tasks**
 | # | File / step | What |
 |---|---|---|
-| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (`NEXT_PUBLIC_SITE_URL`, Shopify Storefront token, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks pointed at the production URL; Flow on (inventory hits 0 only, rods only, helpers, reels and apparel excluded; re-run the reel and apparel no-archive test). If Flow couldn't install on the transfer store, set it up right after the transfer, following the L2.4 recipe; Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `middleware.js` noindex only on preview hosts; Sanity CORS for the domain; sitemap submitted in Search Console |
+| L5.1 | `docs/build/launch-checklist.md` | Every item marked **Jordan** or **Claude**: Vercel production env vars (`NEXT_PUBLIC_SITE_URL`, Shopify Storefront token, `SHOPIFY_WEBHOOK_SECRET`, Sanity, Resend, `CLIENT_EMAIL`); domain and DNS; Shopify webhooks: all four repointed to the main production domain (the one that doesn't redirect) **before** `c-and-j.latzwebdesign.com` is redirected or removed, then `scripts/webhook-test.mjs` against it (`guide-jordan.md` section 9, Cutover); after the transfer: Flow still installed and On, webhooks still listed, the signing secret still equals `SHOPIFY_WEBHOOK_SECRET`; Bogus Gateway off and real payments on; store transfer and plan; tax and shipping set up and tested (`open-items.md` item 1); real product weights; reel metafield Storefront toggles; contact form from-address off the Latz Web Design domain; `middleware.js` noindex only on preview hosts; Sanity CORS for the domain; sitemap submitted in Search Console |
 | L5.2 | Post-launch smoke test | Real order for an in-stock rod and a custom build, refund both. The sold rod drops off (webhook, and Flow archives it). Contact form arrives. A sample of redirects. Sitemap and robots on the real domain |
 | L5.3 | Final docs | `guide-chris.md`: adding an in-stock rod (quantity 1, tracked, continue selling off, tags, Headless channel), what happens when one sells, tax and shipping as Jordan set them, order handling. `guide-jordan.md`, `architecture.md`. A handoff for Chris |
 

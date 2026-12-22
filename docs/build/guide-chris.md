@@ -59,11 +59,11 @@ A Live series with no rods for sale still shows on In-Stock Rods. Its card says 
 
 ## When an in-stock rod sells
 
-Every in-stock rod is one of a kind, with a quantity of 1 in Shopify. When it sells, Shopify sets it to 0 and the website takes it off on its own: it leaves the series page, the In-Stock Rods page and the home page within about a minute. You don't need to do anything.
+Every in-stock rod is one of a kind, with a quantity of 1 in Shopify. When it sells, Shopify sets it to 0 and the website takes it off on its own: it leaves the series page, the In-Stock Rods page and the home page within seconds. Shopify also archives it for you (an automation called Flow), so it moves out of your active product list. You don't need to do anything.
 
 - If someone opens an old link to a sold rod, they see "This rod has sold or is no longer available" with links to the in-stock rods and the custom builder.
 - If a sold rod is still in someone's cart, the cart marks it "No longer available" and won't let them check out until they remove it.
-- To put a rod back up (a cancelled order, say), set its quantity back to 1 in Shopify. It shows again within about a minute.
+- To put a rod back up (a cancelled or refunded order, say), you have to do it by hand: open the rod in Shopify, set its status back to **Active**, set its quantity to **1**, check that **Headless** is still ticked under sales channels, and save. It shows again within about a minute. Refunding or cancelling the order does not bring it back on its own.
 
 When adding a new in-stock rod in Shopify: turn on **Track quantity**, set the quantity to **1**, and leave **Continue selling when out of stock** off. Then tag it like the others and make it available on the Headless sales channel.
 

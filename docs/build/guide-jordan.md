@@ -78,6 +78,10 @@ Studio, SEO Settings: Email Logo and Site Name. No logo means the header shows t
 | Product handle changed | The site cannot find it |
 | A helper product put in a collection or published to another channel | It becomes buyable on its own. Never do this |
 | Pricing rules edited so add-ons are not multiples of $5 or exceed $90 | Builds fail validation |
+| `builder` tag removed from a helper product, or a helper tagged `ice` / `open-water` | Weakens the Flow's helper exclusions (the ID conditions still hold). Archiving a helper breaks every custom build |
+| A new rod added without an `ice` or `open-water` tag | It never shows in a rod grid, and Flow won't archive it when it sells |
+| Shopify webhook secret and `SHOPIFY_WEBHOOK_SECRET` differ | Every webhook gets 401; sold rods drop off on the 60 second cache instead of within seconds |
+| Webhook URL on a host that redirects | Shopify doesn't follow it; same as above |
 
 ## 5. Sanity data and the migration
 
@@ -112,7 +116,90 @@ Contact info lives in two places that must stay in step: Contact Page, Business 
 - CMS schema changes need `sanity deploy` from the CMS repo (Jordan). The Studio CMS guide button reads `cmsGuideUrl=""` in `cms/sanity.config.jsx`. Set it once the CMS guide has a home.
 - Env var names are in `architecture.md` section 9.
 
-## 9. Known issues and to-dos
+## 9. Sold rods: webhook and Flow (L2)
+
+Two separate pieces, and either one alone keeps a sold rod off the site:
+- **Webhook** (code, `app/api/shopify-webhook/route.js`): Shopify calls it on any product or inventory change. It clears the Shopify cache and every page, so a sold rod leaves the grids, its page and the featured slot within seconds, and a restocked rod comes back. Without it the same happens on the 60 second cache.
+- **Flow** (Shopify admin, no code): archives a rod when it sells, so Chris's active product list stays clean. The site doesn't need it to hide a sold rod.
+
+Setup values:
+- Webhook URL: `https://c-and-j.latzwebdesign.com/api/shopify-webhook` (Vercel Production, Standard Protection; Shopify needs no bypass on that domain).
+- `SHOPIFY_WEBHOOK_SECRET` in `.env.local` and Vercel (Preview and Production), equal to the secret shown on Shopify's Webhooks page.
+- The store has one location. Flow is installed on the transfer store.
+
+### Setup, in this order
+1. **Local.** `npm run build`, then `npm start`. In a second terminal: `node --env-file=.env.local scripts/webhook-test.mjs`. Expect four PASS lines: 200 for the signed request, 401 for wrong secret, changed body and no signature. The `npm start` terminal shows one `[shopify-webhook] cleared shopify-catalog and all pages` line.
+2. **Branch preview.** Push the branch and wait for the Vercel preview. Previews sit behind Standard Protection, so the script needs a bypass: Vercel > Project > Settings > Deployment Protection > Protection Bypass for Automation > create a secret. Then, in Git Bash:
+   `VERCEL_PROTECTION_BYPASS=<bypass secret> node --env-file=.env.local scripts/webhook-test.mjs https://<branch-preview-url>`
+   Four PASS lines. A 500 on the signed request means `SHOPIFY_WEBHOOK_SECRET` isn't in Vercel's Preview environment. Log line: Vercel > the deployment > Logs, search `shopify-webhook`.
+3. **Merge and deploy.** Merge into `master`. When the production deploy is live: `node --env-file=.env.local scripts/webhook-test.mjs https://c-and-j.latzwebdesign.com` (no bypass). Four PASS lines.
+4. **Create the webhooks.** Shopify admin > Settings > Notifications > Webhooks (bottom of the page) > Create webhook. Four times, one per event:
+   | Event | Format | URL | Webhook API version |
+   |---|---|---|---|
+   | Inventory level update | JSON | `https://c-and-j.latzwebdesign.com/api/shopify-webhook` | the newest listed |
+   | Product update | JSON | same | same |
+   | Product creation | JSON | same | same |
+   | Product deletion | JSON | same | same |
+   The page says "Your webhooks will be signed with ..." under the list. That value must equal `SHOPIFY_WEBHOOK_SECRET`. On each webhook, use **Send test notification** and check Vercel production logs for a `cleared shopify-catalog` line with that topic. A `401` in the logs means the secrets don't match.
+5. **Build the Flow** (recipe below).
+6. **Run the live tests** (below).
+
+### Flow recipe: "Archive sold in-stock rods"
+Shopify admin > Apps > Flow > Create workflow.
+
+**Trigger:** Product variant out of stock. It fires when a variant goes from 1 or more to 0 or less, only on products with inventory tracking on. The two helper products are untracked, so they never fire it.
+
+**Condition:** one Check if block, all of these joined with **AND**. Pick each field from the field picker; paths are as the picker shows them, starting at `productVariant / product`. If `totalInventory` or `status` isn't offered under that name, stop and check with Claude rather than substituting another field.
+| # | Field | Operator | Value | Why |
+|---|---|---|---|---|
+| 1 | `productVariant / product / status` | is equal to | `ACTIVE` (Active) | Never re-runs on an already archived product; no loop |
+| 2 | `productVariant / product / totalInventory` | less than or equal to | `0` | Whole product at 0 across all locations and variants |
+| 3 | `productVariant / product / tags` | **At least one of**: tag is equal to `ice` **OR** tag is equal to `open-water` | | Rods only. Reels, apparel and the helpers have neither tag |
+| 4 | `productVariant / product / tags` | **None of**: tag is equal to `builder` | | Never the helpers. Use "None of ... is equal to", not "is not equal to" (Flow's docs: the second form is wrong for lists) |
+| 5 | `productVariant / product / id` | is not equal to | `gid://shopify/Product/15494679330868` | Custom Rod Build |
+| 6 | `productVariant / product / id` | is not equal to | `gid://shopify/Product/15494708985908` | Build Options |
+| 7 | `productVariant / product / collections` | **None of**: handle is equal to `reels` **OR** handle is equal to `apparel` | | Belt and braces for reels and apparel |
+
+**Then (true):** Update product status, status **Archived**.
+**Otherwise (false):** nothing.
+
+Turn the workflow on. Runs: Apps > Flow > the workflow > Recent runs (kept 14 days); a run shows which branch it took.
+
+Checked against Shopify data on Dec 22: helpers are tagged `builder`, no type, no collection. Reels (5) and apparel (3) have no tags and no type, in the `reels` and `apparel` collections. Every rod has `ice` or `open-water`. Product type is not used because 2 rods and all reels and apparel have none.
+
+### Live tests (after setup steps 1 to 5)
+Test rod: **32" Neon Orange Carbon Crush, Olive Drab Green Thread** (`32-neon-orange-carbon-crush-olive-drab-green-thread-custom-cork-desert-tan-eva-mix-split-grip`, Carbon Crush, tag `ice`). Not Hole Hog #3: Chris is keeping it. Have Vercel production logs open, filtered to `shopify-webhook`.
+
+1. **Before.** Open the Carbon Crush grid (`/shop/rods/panfish-carbon`), All Rods (`/shop/rods`), the rod's page and the home page. The rod is in both grids. Note whether the home page's featured product is this rod.
+2. **Sold.** Shopify > Products > the rod > quantity 1 to 0 > Save. Start a timer.
+   - Vercel logs: `cleared shopify-catalog and all pages (topic: inventory_levels/update)` within a few seconds.
+   - Within about 15 seconds, one refresh each: the rod is gone from the Carbon Crush grid and All Rods. Its page shows the sold page, 404 in DevTools > Network.
+   - Home page: if the rod was featured, another available rod is featured now. If it wasn't, just check the home page still shows an available rod.
+   - Flow: Recent runs shows a run that took the true branch, and the rod's status is Archived. A second log line (`products/update`) follows from the archive.
+3. **Restock.** On the rod: Unarchive (Shopify may set it to Draft), set Status to **Active**, quantity **1**, Save. Start a timer at Save. Refresh the Carbon Crush grid every 5 seconds and **record how many seconds** until the rod shows. Up to about 70 seconds is acceptable. Then check All Rods, its page loads, and it can be added to the cart (remove it after). Check Sales channels still has **Headless** ticked.
+4. **Reel at 0.** Pick one reel, note its quantity, set it to 0, Save. After a minute: still **Active**, not archived. Flow Recent runs shows the false branch, or no run at all if that reel isn't inventory tracked. Set the quantity back to what it was.
+5. **Shirt at 0.** Pick the Cotton T-Shirt, note every size's quantity, set **every** size to 0 (one size alone leaves stock on the product and doesn't test the tag rules), Save. After a minute: still Active, not archived, Flow false branch or no run. Put every size back.
+6. **Helpers.** Custom Rod Build and Build Options are still Active, still untracked, and never show in Flow's Recent runs. Add a custom build to the cart and go to checkout (don't pay).
+7. **End state.** The test rod is Active, quantity 1, Headless ticked, and on the site.
+
+Write down for the handoff: the restock time from step 3, and the Flow branch for steps 2, 4 and 5.
+
+**If restock is slow every time** (consistently near 60 to 70 seconds, while the sold step is fast): Shopify's search is lagging the inventory change. The fallback is a delayed second refresh sent as a separate signed request from the route to itself (details in `handoffs/phase-l2-auto-remove.md`). Not built; only if the timing matters.
+
+### Canceled or refunded orders
+Flow does not bring a rod back. If an order is canceled or refunded, the rod stays archived even if the refund restocks it to 1. By hand: open the rod, set Status **Active**, quantity **1**, check **Headless** under Sales channels, Save. The webhook puts it back on the site.
+
+### Cutover (L5)
+Do this **before** `c-and-j.latzwebdesign.com` is redirected or removed:
+1. Decide the main production domain: the one that doesn't redirect (www or bare, whichever the other redirects to).
+2. Shopify > Settings > Notifications > Webhooks: edit all four webhooks to `https://<main domain>/api/shopify-webhook`. Shopify doesn't follow redirects, so a redirecting host would drop every event.
+3. `node --env-file=.env.local scripts/webhook-test.mjs https://<main domain>`: four PASS lines. A redirect shows as a FAIL with the address it went to.
+4. Send test notification on one webhook, and check the production logs.
+5. Only then redirect or remove `c-and-j.latzwebdesign.com`.
+
+After the store transfer: check Flow is still installed and the workflow is **On**, the four webhooks are still listed, and the secret on the Webhooks page still equals `SHOPIFY_WEBHOOK_SECRET` in Vercel. If it changed, update Vercel and redeploy.
+
+## 10. Known issues and to-dos
 
 - Cart: a client could call the plain `addToCartAction` with a bare Custom Rod Build variant and no specs. They would pay its base price. A data problem, not a price problem. Add a guard if it matters.
 - `ContactFormPlaceholder.js` is unused.

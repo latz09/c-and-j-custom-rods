@@ -34,6 +34,7 @@ Every page uses `PageContainer`, `generateMetadata` via `BPM` (`buildPageMetadat
 | `/shop/custom/[series]` | `app/shop/custom/[series]/page.js` | `FETCH_BUILDER_SERIES_QUERY`; `notFound()` unless `builderStatus` is `live` |
 | `/api/draft-mode/enable`, `/disable` | `app/api/draft-mode/` | Sanity visual editing |
 | `/api/submitContactForm` | `pages/api/submitContactForm.js` | Pages Router API route (kept from the starter) |
+| `/api/shopify-webhook` | `app/api/shopify-webhook/route.js` | Shopify webhooks (L2): HMAC check, then clears the Shopify cache and every page |
 
 Other: `app/not-found.js`, `middleware.js` (adds `X-Robots-Tag: noindex, nofollow` on hosts ending `.vercel.app` or `.latzwebdesign.com`; a custom domain stays indexable), `next-sitemap` runs in `postbuild` and writes `public/sitemap*.xml` and `robots.txt` (gitignored).
 
@@ -88,7 +89,14 @@ Groups: Hero, Series Picker, Builder Copy (labels, helper text, lead-time note),
 - `getProductsByCollection(handle)`: feeds reels, apparel and the in-stock "all rods" grid.
 - `getProductsByTagQuery(query)`: in-stock rods per series, `tag:'<applicationType>' AND tag:'<series slug>'`.
 - `getProductByHandle(handle)`: product detail pages.
-- Default cache is 60 seconds. Cart reads and mutations pass `cache: 'no-store'`.
+- Default cache is 60 seconds, tagged `shopify-catalog` (`SHOPIFY_CATALOG_TAG` in `shopifyFetch.js`). Cart reads and mutations pass `cache: 'no-store'`.
+
+### Webhook (`app/api/shopify-webhook/route.js`, L2)
+- Shopify admin webhooks for Inventory level update, Product update, Product creation and Product deletion post here.
+- Checks `X-Shopify-Hmac-Sha256` (HMAC-SHA256 of the raw body, base64, `SHOPIFY_WEBHOOK_SECRET`) in constant time. Bad or missing: 401. Secret not set: 500.
+- A valid request of any topic runs `revalidateTag('shopify-catalog')` and `revalidatePath('/', 'layout')`: all Shopify data and every page. One refresh, no delayed second pass (Next 15.5 skips a repeat refresh of the same tag inside one request).
+- Test: `node --env-file=.env.local scripts/webhook-test.mjs [base URL]`.
+- A Shopify Flow ("Archive sold in-stock rods") archives a sold rod. It lives in Shopify, not in code; recipe in `guide-jordan.md` section 9.
 - Series and ice / open water are product **tags**, not collections. Reels and apparel are collections.
 
 ### Builder helper products (`getBuilderProducts.js`)
@@ -151,6 +159,7 @@ Names only. Values live in `.env.local` locally and in Vercel.
 |---|---|
 | `SHOPIFY_STORE_DOMAIN` | Storefront API host |
 | `SHOPIFY_STOREFRONT_ACCESS_TOKEN` | Private Storefront token (sent as `Shopify-Storefront-Private-Token`) |
+| `SHOPIFY_WEBHOOK_SECRET` | Signing secret from Shopify admin > Settings > Notifications > Webhooks. Verifies `/api/shopify-webhook` |
 | `SANITY_PROJECT_ID` or `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project |
 | `NEXT_PUBLIC_SANITY_DATASET` | Dataset, defaults to `production` |
 | `SANITY_API_TOKEN` | Read token for the client |

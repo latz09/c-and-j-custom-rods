@@ -272,6 +272,29 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 - `node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cart id>"` (read only) prints what Shopify returns for each line. The cart id is the `cj_cart_id` cookie. [Jordan]
 - What Shopify returns for a sold rod's line (checked Dec 22): the line stays in the cart with full product data, `availableForSale: false` and `quantityAvailable: 0`, even after the product is archived. That flag is what the drawer reads. The subtotal is hidden while such a line is in the cart. [Jordan]
 
+### (Updated in L2) Timing [Both]
+- Since L2 the webhook clears the cache on every Shopify product or inventory change, so a sold rod leaves within seconds. The 70 second figure above is now the fallback if a webhook is missed.
+
 ### All dynamic 404s render on the client [Jordan]
 - Any `notFound()` from a dynamic route (`/shop/rods/[slug]`, reels, apparel, builder) returns 404 with `<html id="__next_error__">`: the body is filled in by JavaScript, not in the server HTML. Status and `noindex` are correct. Plain unknown URLs (no route) render on the server. Not caused by L1B; for L3A's 404 work.
 
+## Auto-remove on sale (Phase L2)
+
+### What happens when a rod sells [Both]
+- Shopify sets the rod to 0 and tells the website right away (a webhook). The rod leaves its series page, All Rods and the home page featured slot within about 15 seconds. Its own page becomes the sold page.
+- A Shopify automation (Flow, "Archive sold in-stock rods") also archives it, so it leaves the active product list in Shopify. Only rods: anything tagged `ice` or `open-water`, never the two builder helpers, reels or apparel.
+- The site doesn't rely on Flow to hide a sold rod. If Flow is off, the rod still leaves the site; it just stays Active at 0 in Shopify.
+
+### Putting a rod back up [Both]
+- Canceling or refunding an order does **not** bring the rod back, even if the refund restocks it. By hand: open the rod, set Status to Active, quantity 1, check Headless under Sales channels, Save. It's back on the site within about a minute.
+
+### How the webhook works [Jordan]
+- `app/api/shopify-webhook/route.js`. Four Shopify admin webhooks (Inventory level update, Product update, Product creation, Product deletion) post to it. It checks Shopify's signature against `SHOPIFY_WEBHOOK_SECRET` and rejects anything unsigned or wrong with 401.
+- It ignores the topic: any valid event clears all Shopify data (`shopify-catalog` tag) and every page. An inventory event names an inventory item, not a rod, and without the Admin API we can't look the rod up. The catalog is small, so clearing everything is cheap.
+- One refresh per event. A delayed second refresh was built and dropped: Next 15.5 ignores a repeat refresh of the same tag inside one request (it logged but cleared nothing, tested). If restocks are slow in the live test, the fallback is in the L2 handoff.
+- Test any time: `node --env-file=.env.local scripts/webhook-test.mjs [base URL]` (add `VERCEL_PROTECTION_BYPASS=...` for a protected preview). The signed request really clears the cache; harmless on the live site.
+- Setup, Flow recipe, live tests and the cutover steps: `guide-jordan.md` section 9.
+
+### Cutover [Jordan]
+- Repoint all four webhooks to the main production domain (the one that doesn't redirect) **before** `c-and-j.latzwebdesign.com` is redirected or removed. Shopify doesn't follow redirects.
+- After the store transfer, check Flow is still on and the webhook secret hasn't changed.
