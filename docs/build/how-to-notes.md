@@ -206,7 +206,7 @@ Every message is emailed to the business address and also saved in Studio under 
 ## Builder defaults and empty series (Phase 8C-B1)
 
 ### Series cards on In-Stock Rods [Both]
-- A series card shows "Coming soon" with no link when Sanity says Coming soon (In-Stock Rods Status), **or** when Shopify has no products tagged for that series. A series whose rods are all sold out still links and says "Out of stock". To launch a new series: add its rods in Shopify, publish to Headless, then set the status to Live.
+- Replaced in L1B, see "Stock states" below. Every live series card links; an empty one says "None available right now".
 
 ### Lead time, returns and sticker length [Chris]
 - In Studio, Shop, Custom Rod Builder: Builder Copy has the lead time note and the returns note (both show under the builder options). Pricing Rules has the sticker max characters (default 20). Publish after editing.
@@ -247,4 +247,30 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 
 ### One of a kind rods [Both]
 - Every in-stock rod should be: inventory tracked, quantity 1, "Continue selling when out of stock" off. That is what makes a sold rod hit 0 and drop off the site. A rod left at a higher quantity keeps selling.
+
+## Stock states (Phase L1B)
+
+### What a sold rod does on the site [Both]
+- At 0 inventory Shopify sets `availableForSale` false. Every rod grid asks Shopify for available rods only, so a sold rod leaves the series page, In-Stock Rods and the home page featured slot on the next refresh: up to about 70 seconds (Shopify data is cached 60 seconds, pages 10). L2's webhook will make it near instant.
+- Its own page shows the sold page ("This rod has sold or is no longer available") with a 404 status and `noindex`. Unknown handles get the same page.
+- Setting it back to 1 brings it back on the same timing. Nothing is deleted on the site side.
+- A Shopify outage or error shows the error page (500), never the sold page, so a rod that is for sale is never shown as sold. [Jordan]
+
+### Empty series [Both]
+- A live series with no available rods still links from In-Stock Rods ("None available right now" badge, no price). Its page shows "None available right now, check back soon" and a build button.
+- The build button goes to that series' builder only when its Builder Status is Live. Otherwise (Ice Reaper today) it goes to the main builder page. A leftover In-Stock `comingSoon` is treated as live.
+
+### Order of rods [Both]
+- Every rod grid is newest first (Shopify created date). Reels and apparel keep Shopify's collection order.
+- Rod grids fetch up to 250 per call (the Storefront max). Before L1B the All Rods grid stopped at 50 of 57. If a series or the in-stock collection ever passes 250, the server log warns "grid is cut off". [Jordan]
+
+### Home page featured product [Both]
+- If the rod picked in Studio (Home, Featured Product) is sold or gone, the home page features the newest available in-stock rod instead. The eyebrow text from Studio stays, so keep it generic ("Featured rod", not a rod name). If no rod is available at all, the section is left out.
+
+### Sold rods in the cart [Both]
+- The cart refetches from Shopify each time it opens and again when Checkout is pressed. A sold rod line shows "No longer available" with only Remove, and Checkout is disabled with a note until it is removed. Custom build lines are never flagged (the helper products are untracked).
+- `node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cart id>"` (read only) prints what Shopify returns for each line. The cart id is the `cj_cart_id` cookie. [Jordan]
+
+### All dynamic 404s render on the client [Jordan]
+- Any `notFound()` from a dynamic route (`/shop/rods/[slug]`, reels, apparel, builder) returns 404 with `<html id="__next_error__">`: the body is filled in by JavaScript, not in the server HTML. Status and `noindex` are correct. Plain unknown URLs (no route) render on the server. Not caused by L1B; for L3A's 404 work.
 

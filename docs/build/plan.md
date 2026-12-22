@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 22, 2026 (L1A done in code)
+**Last updated:** Dec 22, 2026 (L1B done in code, browser checklist pending)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -39,7 +39,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Superseded by the Launch track (L1A to L5). Items mapped in "Launch track" below | |
 | L0 | Launch track planning (this plan section) | 8D-alt | Done | none (planning only, see the Launch track section) |
 | L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
-| L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Not started | |
+| L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done in code (Jordan: browser checklist in the handoff, then merge) | `handoffs/phase-l1b-stock-states.md` |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Not started | |
 | L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
 | L3B | Cleanup, Lighthouse and accessibility pass, analytics events, final review checklist for Chris | L3A | Not started | |
@@ -377,6 +377,8 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 
 **Done when:** a series with no rods shows the empty state, unavailable rods are in no grid, grids are newest first, a made-up or archived rod handle shows the sold page with a 404 status, and a cart holding a sold rod flags it and blocks checkout until it is removed.
 
+**As built:** all eight tasks on `phase-l1b-stock-states` (frontend only). Rod grids filter availability in the Shopify query, sort newest first with `reverse: true` (without it both sort keys are oldest first, checked on real data), and fetch up to 250 (`ROD_LIST_OPTIONS`; the old 50 was cutting the All Rods grid at 50 of 57). Reels and apparel unchanged. The empty state links to the series builder only when its `builderStatus` is live. Sold page checked on a production build: 404, one `noindex`, and a Shopify error gives a 500, not the sold page. Cart refetches on open and before checkout. Extras: `WaterTypeBadge.js` deleted, `shopifyFetch` throws on non-OK status, home featured product falls back to the newest available rod, read-only `cart-line-check.mjs`. Every dynamic-route 404 renders on the client (`__next_error__`), which predates L1B; carried to L3A. Details in `handoffs/phase-l1b-stock-states.md`.
+
 ### L2: Auto-remove on sale
 
 **Goal:** when a rod sells, it leaves every page within seconds instead of on the next revalidate.
@@ -406,7 +408,7 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 | L3A.1 | `app/layout.js`, `utils/seo/buildPageMetadata.js`, grep for hardcoded domains | `NEXT_PUBLIC_SITE_URL` everywhere, `metadataBase` set, no `latzwebdesign.com` fallback. Pick one source between the env var and Sanity `seoSettings.siteUrl` |
 | L3A.2 | `app/sitemap.js` + `app/robots.js` (or `next-sitemap.config.js`) | Sitemap lists series, available in-stock rods, reels and apparel, and sold rods drop out. Preferred: replace `next-sitemap` with Next's built-in files (ask before uninstalling the package, drop `postbuild`). Fallback: `additionalPaths` in `next-sitemap.config.js` |
 | L3A.3 | Metadata and OG | Every route has a title, description and OG image. Product pages use the Shopify image. The rods `[slug]` metadata is only a title today |
-| L3A.4 | `app/not-found.js` | Restyle the site-wide 404 to match the site |
+| L3A.4 | `app/not-found.js` | Restyle the site-wide 404 to match the site. Also (from L1B): `notFound()` in the dynamic routes (`/shop/rods/[slug]`, reels, apparel, builder) returns a 404 whose body is rendered on the client (`<html id="__next_error__">`). Find out why (Next 15.5 streaming, `draftMode()` in `fetchContent`, or the layout) and get the sold page and other 404s server-rendered if it's cheap. Status and `noindex` are already right |
 | L3A.5 | `data/redirects/oldSiteRedirects.js` + `next.config.js` `redirects()` | 301s from old series, product and page URLs to the best new match (old slugs in `old-cms-data-map.md`). Old rod URLs with no listing go to their series page |
 | L3A.6 | `docs/build/launch/redirect-map.md` | Every mapping, plus every old URL with no match |
 

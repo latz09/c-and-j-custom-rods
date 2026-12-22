@@ -1,0 +1,118 @@
+# Phase L1B Handoff: Stock states (frontend)
+
+**Date:** 2026-12-22
+**Status:** Complete in code. Waiting on Jordan's browser checklist before merge
+**Next phase:** L2, Auto-remove on sale
+
+## Repo state at end of phase
+- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l1b-stock-states` (from `master` at `8a243bf9`), code commit `d8f86469`, docs commit on top (branch tip). Merged to `master`: pending, not until the checklist below passes
+- CMS `latz09/c-and-j-custom-rods-cms`: untouched (`main` at `c26e7c1`)
+- Pushed: no
+
+## What got built
+| File | New / Changed | What it does |
+|---|---|---|
+| `data/queries/pages/FETCH_SERIES_LANDING_PAGE_QUERY.js` | Changed | Excludes only `hidden` (a leftover `comingSoon` loads as live). Adds `builderStatus` |
+| `components/sections/in-stock-rods/RodsBySeriesSection.js` | Changed | Every card links. Empty series: "None available right now" badge, no price, "View {series}". Coming soon and Out of stock states removed. Dead `WaterTypeToggle` removed |
+| `components/sections/in-stock-rods/WaterTypeBadge.js` | Deleted | Imported nowhere (repo-wide search) |
+| `components/sections/in-stock-rods/SeriesEmptyState.js` | New | "None available right now, check back soon." plus a build button: `/shop/custom/{slug}` only when `builderStatus` is `live`, else `/shop/custom` |
+| `app/shop/rods/[slug]/page.js` | Changed | Series grid uses `ROD_LIST_OPTIONS`, empty state instead of the old line. Product branch only when `availableForSale` is true, otherwise `notFound()` |
+| `app/shop/rods/[slug]/not-found.js` | New | Sold page: "This rod has sold or is no longer available", Shop in-stock rods, Build a custom rod |
+| `utils/shopify/getProductsByTagQuery.js`, `getProductsByCollection.js` | Changed | Options `{ first, newestFirst, availableOnly }` (+ `warnIfCutOff` on the collection). Availability is filtered in the Shopify query (`available_for_sale:true` / `filters: [{ available: true }]`) and again after the fetch. Warns in the server log when a grid is cut off. Reels and apparel call with defaults: order and limit unchanged |
+| `utils/shopify/rodListOptions.js` | New | `ROD_LIST_OPTIONS = { first: 250, newestFirst: true, availableOnly: true }` |
+| `app/shop/rods/page.js` | Changed | Both rod fetches use `ROD_LIST_OPTIONS` |
+| `utils/shopify/shopifyFetch.js` | Changed | Throws on a non-OK HTTP status, so an outage can never read as "no product" |
+| `app/page.js` | Changed | Featured product: the Studio pick if for sale, else the newest available in-stock rod, else nothing |
+| `lib/cart/cartHelpers.js` | Changed | `isLineUnavailable` (variant unavailable, or no variant / product; build lines never), `hasUnavailableLines` |
+| `components/cart/CartProvider.js` | Changed | `refreshCart`, run on every `openCart`. A refresh that started before a mutation finished is dropped (can't restore a removed line) |
+| `components/cart/CartDrawer.js` | Changed | Checkout refetches the cart before redirecting, blocks with a note when a line is unavailable. Disabled button while blocked |
+| `components/cart/CartLineItem.js` | Changed | Unavailable line: dimmed image, title (no link), "No longer available", Remove only |
+| `scripts/instock/cart-line-check.mjs` | New | Read only. Prints the raw Storefront answer for each line of a cart (cart id from the `cj_cart_id` cookie) |
+| `scripts/instock/contact-sheet.mjs` | Changed | Comments only: it keeps the pre-L1B order on purpose (Chris's numbers) |
+| `docs/build/guide-chris.md`, `how-to-notes.md`, `plan.md` | Changed | When a rod sells, newest first, Live/Hidden wording; L1B notes; tracker |
+
+## Checks run (Dec 22)
+
+**Storefront API, real data (scratch probe, read only)**
+- `products(sortKey: CREATED_AT)` without `reverse` and `collection.products(sortKey: CREATED)` without `reverse` both return **oldest first**. With `reverse: true` both return newest first (Carbon Crush: `16:22:01Z`, `16:22:00Z`, `16:21:59Z`...).
+- Both availability filters are accepted (no errors) and return the same 28 / 57 rods today, because nothing is at 0. That they actually drop a sold rod is checklist step 3.
+- `in-stock-rods` collection: 57 rods. The old `first: 50` was cutting off 7 on the All Rods grid. The built page now carries all 57.
+
+**Production build (`npm run build`, `next start -p 3100`), curl**
+```
+404  /shop/rods/made-up-rod-handle-xyz
+200  /shop/rods/ice-reaper
+200  /shop/rods/walleye-spinning
+200  /shop/rods/panfish-carbon
+200  /shop/rods/32-metallic-blue-carbon-crush-black-thread-custom-cork-eva-mix-split-grip
+200  /shop/rods
+200  /
+
+made-up handle headers:
+HTTP/1.1 404 Not Found
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+robots meta in the HTML: <meta name="robots" content="noindex"/>   (exactly one)
+robots meta on an available rod page: none (indexable)
+```
+- No `loading.js`, `error.js` or Suspense above the page anywhere in `app/`, and the status above is a real 404 from the production server.
+- Empty states: Ice Reaper (builder Coming soon) page has the empty copy and only `/shop/custom` links, no `/shop/custom/ice-reaper`. Walleye Spinning (builder live) links to `/shop/custom/walleye-spinning`.
+- Carbon Crush page, first three cards: `32-metallic-blue...black-thread...`, `28-metallic-blue...gray-thread...`, `32-black...gray-thread...`, the same as the API's newest first.
+- **Shopify error path:** a second server with a bogus Storefront token, a real for-sale Hole Hog rod: `HTTP/1.1 500 Internal Server Error` (log: `Shopify API responded 403`). The same rod on the healthy server: 200. Not the sold page.
+
+## Admin changes outside the code
+- None. Nothing written to Shopify or Sanity. The checklist below has Jordan set one rod to 0 and back to 1 by hand.
+
+## Decisions made this phase
+- Newest first and the 250 limit apply to rods only, through `ROD_LIST_OPTIONS`. Reels and apparel unchanged (Jordan, Dec 22).
+- Empty-state build button respects `builderStatus` (Jordan, Dec 22).
+- Featured product falls back to the newest available rod instead of disappearing. If no rod is available, the section is left out (Collections below it still renders).
+- Cart refetches on open and before checkout (Jordan, Dec 22). If the pre-checkout refetch itself fails, it goes on with the cart it has: Shopify checkout still won't sell a sold-out variant.
+
+## Deviations from the plan
+- `WaterTypeBadge.js` deleted, not trimmed (unused). Jordan OK'd.
+- `shopifyFetch` non-OK status check, the 250 limit and the featured product fallback were not in the plan.
+- The sold page's `<title>` is the site default ("C & J Custom Rods"), not "Rod not available": on a 404 Next keeps the root title.
+
+## Browser checklist (Jordan)
+Run against a production build (`npm run build`, then `npm start`, http://localhost:3000) or the Vercel preview after pushing. Not `npm run dev`. Test rod: **Hole Hog #3** `28-black-hole-hog-brown-threads-custom-cork-straight-grip`. Timing: after a change in Shopify, wait about 90 seconds, then refresh twice (the first refresh triggers the rebuild, the second shows it). The cart has no cache and changes right away.
+
+1. **Before touching Shopify.**
+   - In-Stock Rods: every series card links. Ice Reaper and Walleye Spinning say "None available right now", no price. No Coming soon or Out of stock anywhere.
+   - Grids are newest first. All Rods shows every rod (57 until the deletions).
+   - `/shop/rods/ice-reaper`: "None available right now, check back soon." The button says "Build a custom rod" and goes to `/shop/custom`.
+   - `/shop/rods/walleye-spinning`: the button says "Build a custom Walleye Spinning" and opens that builder.
+   - `/shop/rods/anything-made-up`: the sold page.
+2. **Fill a cart.** Add Hole Hog #3, one other in-stock rod, a custom build, a reel and a shirt. Leave the tab open. Copy the `cj_cart_id` cookie (DevTools > Application > Cookies).
+3. **Now set Hole Hog #3 to 0 in Shopify** (Products > the rod > Inventory > 0, save). Right away, without refreshing the page:
+   - Open the cart drawer. Hole Hog #3 shows "No longer available" with only Remove. The note shows and Checkout is disabled. The other lines are normal.
+   - Run `node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cookie value>"` and paste me the output. That's the real shape of a sold line.
+4. **Sold while the drawer was open.** Optional, needs a second rod. Open the drawer with a rod that's still for sale, set that rod to 0 in Shopify, then press Checkout. It should say "Checking your cart...", then show the line as unavailable and stay put. Set that rod back to 1 after.
+5. **Remove the sold line.** Checkout turns on immediately. Press it: Shopify checkout opens with the other rod, the build (both lines), the reel and the shirt. Don't pay; back out.
+6. **After about 90 seconds and two refreshes:**
+   - Hole Hog #3 is gone from the Hole Hog grid and from All Rods.
+   - Its URL shows the sold page. In DevTools > Network it's a 404.
+   - If it was the last Hole Hog rod (after the deletions), the Hole Hog card says "None available right now" and its page shows the empty state.
+   - Home page: if Hole Hog #3 was the featured pick, the newest available rod shows instead.
+7. **Set Hole Hog #3 back to 1.** After about 90 seconds and two refreshes: its page loads normally, it's back at its spot in the grids, and it can be added to the cart again.
+
+## How to verify (code)
+1. `npm run lint`: only the existing `ApparelProductDetail.js` warning.
+2. `npm run build` passes.
+3. With `npm start`: `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/shop/rods/made-up` prints `404`.
+
+## Known issues / loose ends
+- **Every dynamic-route 404 renders on the client.** The sold page (and unknown reels, apparel and builder slugs, which already did this) come back as `404` with `<html id="__next_error__">`: the visible content is filled in by JavaScript from the page payload, not in the server HTML. Status and `noindex` are right, and a browser shows the page. Calling `notFound()` from `generateMetadata` too made no difference (tried, reverted). Plain unknown URLs render on the server. Carry to L3A (404 work).
+- **Timing:** a sold rod can still show for about 70 seconds (60 second Shopify data cache plus the 10 second page revalidate). Buying it in that window fails in the cart (flagged) or at Shopify checkout. L2's webhook closes it.
+- **Sold cart line shape:** not seen yet. The code handles both "variant with `availableForSale: false`" and "no variant / no product". Checklist step 3 gives the real answer. If an archived product's line just disappears from the cart, nothing more is needed.
+- No timeout on Shopify calls: a hung request ends in a function timeout (5xx), never the sold page.
+- The sitemap build still prints `latzwebdesign.com` URLs (L3A).
+- Lint warning in `ApparelProductDetail.js`, carried to L3B.1.
+
+## New open questions
+- For Chris: none.
+- For Alyssa: none. The empty state, sold page and "No longer available" line are unstyled beyond existing tokens.
+
+## Start of next phase
+- Prerequisites: the checklist above passes, `phase-l1b-stock-states` merged.
+- First file: L2.1 in `docs/build/plan.md`.
+- Files the next session should read in the repo: `docs/build/plan.md` (L2), this handoff (timing and cart line shape).

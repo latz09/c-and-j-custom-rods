@@ -53,7 +53,21 @@ Each series has two switches. They work separately:
 - **Builder Status** (Rod Builder tab): the custom builder.
 - **In-Stock Rods Status**: the In-Stock Rods pages.
 
-Each can be **Live** (shown), **Coming soon** (a card with no link) or **Hidden** (gone). A Hidden In-Stock series also stops its page from working. Bass Casting, Musky Casting and Musky Spinning are hidden for now.
+**Builder Status** can be **Live**, **Coming soon** (a card with no link) or **Hidden** (gone). **In-Stock Rods Status** is **Live** or **Hidden**. A Hidden In-Stock series also stops its page from working. Bass Casting, Musky Casting and Musky Spinning are hidden for now.
+
+A Live series with no rods for sale still shows on In-Stock Rods. Its card says "None available right now" and its page says "None available right now, check back soon" with a button to build one custom.
+
+## When an in-stock rod sells
+
+Every in-stock rod is one of a kind, with a quantity of 1 in Shopify. When it sells, Shopify sets it to 0 and the website takes it off on its own: it leaves the series page, the In-Stock Rods page and the home page within about a minute. You don't need to do anything.
+
+- If someone opens an old link to a sold rod, they see "This rod has sold or is no longer available" with links to the in-stock rods and the custom builder.
+- If a sold rod is still in someone's cart, the cart marks it "No longer available" and won't let them check out until they remove it.
+- To put a rod back up (a cancelled order, say), set its quantity back to 1 in Shopify. It shows again within about a minute.
+
+When adding a new in-stock rod in Shopify: turn on **Track quantity**, set the quantity to **1**, and leave **Continue selling when out of stock** off. Then tag it like the others and make it available on the Headless sales channel.
+
+New rods show first. Every grid lists rods newest first, so a rod you just added is at the top of its series.
 
 ## Changing names and colors in the builder
 
