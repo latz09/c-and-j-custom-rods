@@ -44,6 +44,19 @@ export function seoMetadata({ site, path, title, description, image, keywords, n
 	}
 }
 
+// Plain text for a meta description: whitespace collapsed, cut at a word near 160 characters.
+// Empty text gives the fallback (usually the site default).
+export function metaDescription(text, fallback) {
+	const clean = text?.replace(/\s+/g, ' ').trim()
+	if (!clean) return fallback
+	if (clean.length <= 160) return clean
+	return `${clean.slice(0, 157).replace(/\s+\S*$/, '')}...`
+}
+
+// Metadata for a 404 (sold rod, unknown handle, hidden series): a title only. No canonical and no
+// og:url, so a gone page never points search engines at itself. Next adds noindex with the 404.
+export const notFoundMetadata = (title = 'Page not found') => ({ title })
+
 // Metadata for a Sanity-driven page. Page `seo` fields win; otherwise `fallbackTitle` (code) and the
 // site defaults. Without a fallbackTitle the site's default title is used as-is (home page).
 export async function buildPageMetadata({ slug, query, fallbackTitle }) {

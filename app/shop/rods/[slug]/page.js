@@ -6,6 +6,8 @@ import { ROD_LIST_OPTIONS } from '@/utils/shopify/rodListOptions';
 import { FETCH_SERIES_LANDING_PAGE_QUERY as SERIES_Q } from '@/data/queries/pages/FETCH_SERIES_LANDING_PAGE_QUERY';
 import { FETCH_PRODUCT_TESTIMONIAL_QUERY as TQ } from '@/data/queries/testimonials/FETCH_PRODUCT_TESTIMONIAL_QUERY';
 import { FETCH_GLOBAL_CTA_QUERY as CQ } from '@/data/queries/globalCta/FETCH_GLOBAL_CTA_QUERY';
+import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
+import { seoMetadata, metaDescription, notFoundMetadata } from '@/utils/seo/buildPageMetadata';
 import PageContainer from '@/components/animations/PageContainer';
 import RodSeriesHero from '@/components/sections/in-stock-rods/RodSeriesHero';
 import RodCard from '@/components/sections/in-stock-rods/RodCard';
@@ -28,12 +30,38 @@ async function resolveSlug(slug) {
 // A rod at 0 inventory stays in Shopify with availableForSale false until Flow archives it.
 const isForSale = (product) => product?.availableForSale === true;
 
+// Series: name and water type, series copy, hero image. Rod: Shopify title, short description,
+// featured image. Anything else is the sold page: a title only, no canonical (notFoundMetadata).
 export async function generateMetadata({ params }) {
 	const { slug } = await params;
-	const { series, product } = await resolveSlug(slug);
-	if (series) return { title: series.name };
-	if (isForSale(product)) return { title: product.title };
-	return { title: 'Rod not available' };
+	const [{ series, product }, site] = await Promise.all([resolveSlug(slug), fetchSeoSettings()]);
+	const path = `/shop/rods/${slug}`;
+
+	if (series) {
+		const water = series.applicationType === 'ice' ? 'Ice Rods' : 'Open Water Rods';
+		return seoMetadata({
+			site,
+			path,
+			title: `${series.name} ${water}`,
+			description: metaDescription(series.description, site?.defaultDescription),
+			image: series.heroImage?.asset?.url,
+		});
+	}
+
+	if (isForSale(product)) {
+		return seoMetadata({
+			site,
+			path,
+			title: product.title,
+			description: metaDescription(
+				product.metafields?.short_description || product.description,
+				site?.defaultDescription,
+			),
+			image: product.featuredImage?.url,
+		});
+	}
+
+	return notFoundMetadata('Rod not available');
 }
 
 const RodsSlugPage = async ({ params }) => {
