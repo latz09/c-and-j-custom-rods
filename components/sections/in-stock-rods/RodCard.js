@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Arrow } from '@/components/ui/ButtonLink';
-import { BLEND_CLASS, shouldBlendRodImages } from './rodImageBlend';
+import { BLEND_CLASS } from './rodImageBlend';
 
 const CTA_CLASSES = 'px-0 text-dark group-hover:text-primary';
 
@@ -33,7 +33,7 @@ export default function RodCard({ product, seriesList, index = 0 }) {
 	const primaryImage = product.featuredImage ?? galleryImages[0];
 	const hoverImage = galleryImages.find((img) => img.url !== primaryImage?.url);
 	// Multiply blends white photo backgrounds into the card gradient (see rodImageBlend.js).
-	const blendClass = shouldBlendRodImages(product) ? BLEND_CLASS : '';
+	const blendClass = BLEND_CLASS;
 	const imageClasses = `${IMAGE_HOVER_CLASSES} ${blendClass}`;
 
 	return (

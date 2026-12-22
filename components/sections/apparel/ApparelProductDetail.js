@@ -43,7 +43,7 @@ export default function ApparelProductDetail({ product, allApparel = [] }) {
 			),
 	);
 
-	const productVariants = variants?.edges?.map((e) => e.node) ?? [];
+	const productVariants = useMemo(() => variants?.edges?.map((e) => e.node) ?? [], [variants]);
 
 	const [selected, setSelected] = useState(() =>
 		buildInitialSelection(realOptions, productVariants),

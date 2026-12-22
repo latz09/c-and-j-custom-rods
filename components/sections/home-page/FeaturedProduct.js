@@ -3,7 +3,6 @@ import Link from 'next/link';
 import ButtonLink from '@/components/ui/ButtonLink';
 import {
 	BLEND_CLASS,
-	shouldBlendRodImages,
 } from '@/components/sections/in-stock-rods/rodImageBlend';
 
 const CATEGORY_PATHS = {
@@ -27,7 +26,7 @@ const FeaturedProduct = ({ featuredProduct, data }) => {
 	// Multiply blends white photo backgrounds into the gradient (see rodImageBlend.js). Skipped on
 	// glow photos, which would go black.
 	const blendClass = (img) =>
-		shouldBlendRodImages(featuredProduct) && !img?.altText?.toLowerCase().includes('glow')
+		!img?.altText?.toLowerCase().includes('glow')
 			? BLEND_CLASS
 			: '';
 

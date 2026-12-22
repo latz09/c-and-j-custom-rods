@@ -2,21 +2,6 @@
 // gradient. mix-blend-mode: multiply lets the white blend into the gradient. Transparent PNGs are
 // unaffected. Never use it on the dark glow background (it would black the photo out).
 
-// Checked Dec 18: the 3 White-blank rods look the same blended as on their white photo backgrounds
-// (the shaft is faint either way), so they blend too. Flip to true to show them unblended.
-export const SKIP_BLEND_FOR_WHITE_BLANKS = false;
-
+// Every rod photo blends, White-blank rods included (checked Dec 18: they look the same either
+// way). The SKIP_BLEND_FOR_WHITE_BLANKS flag that could turn it off for them was removed in L3B.
 export const BLEND_CLASS = 'mix-blend-multiply';
-
-// Blank color comes from the custom.blank metafield (product page query only). List queries don't
-// fetch metafields, so fall back to the title, where the blank color follows the length:
-// `2'8" White Carbon Crush, ...`.
-export function isWhiteBlank(product) {
-	const blank = product?.metafields?.blank;
-	if (blank) return /^white$/i.test(blank.trim());
-	return /^\S+\s+white\b/i.test(product?.title ?? '');
-}
-
-export function shouldBlendRodImages(product) {
-	return !(SKIP_BLEND_FOR_WHITE_BLANKS && isWhiteBlank(product));
-}
