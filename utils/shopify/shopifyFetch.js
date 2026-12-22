@@ -7,6 +7,14 @@ const apiVersion = '2026-07'
 // seconds instead of after the 60 second revalidate.
 export const SHOPIFY_CATALOG_TAG = 'shopify-catalog'
 
+// Every server-side Shopify call gives up after this long and throws, so a hung request shows
+// the error page (pages) or an inline cart message (cart actions) instead of running to the
+// function limit. A timeout is a failure like any other: it never reads as "no product" or
+// "no cart", and a failed fetch is never stored in the data cache.
+// Note: when Next refreshes a stale cached read in the background it drops the signal, so that
+// background refresh has no timeout. The customer is served the cached copy meanwhile.
+export const SHOPIFY_TIMEOUT_MS = 8000
+
 /**
  * Storefront API request.
  *
@@ -25,6 +33,7 @@ export async function shopifyFetch({
   revalidate = 60,
   tags = [SHOPIFY_CATALOG_TAG],
 }) {
+  const timeoutMs = SHOPIFY_TIMEOUT_MS
   const cacheOptions =
     cache === 'no-store' ? { cache: 'no-store' } : { next: { revalidate, tags } }
 
@@ -36,6 +45,8 @@ export async function shopifyFetch({
         'Shopify-Storefront-Private-Token': token,
       },
       body: JSON.stringify({ query, variables }),
+      // A new signal per call: a shared one would already be spent after its first timeout.
+      signal: AbortSignal.timeout(timeoutMs),
       ...cacheOptions,
     })
 
@@ -52,6 +63,11 @@ export async function shopifyFetch({
 
     return json.data
   } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      const timeoutError = new Error(`Shopify API timed out after ${timeoutMs}ms`)
+      console.error('shopifyFetch error:', timeoutError.message)
+      throw timeoutError
+    }
     console.error('shopifyFetch error:', error)
     throw error
   }

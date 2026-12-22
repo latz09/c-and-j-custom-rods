@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import CartIcon from '@/components/ui/CartIcon';
 import { useCart } from '@/components/cart/CartProvider';
 
@@ -10,20 +11,22 @@ export default function AddToCartButton({
 	onAddToCart,
 	className = '',
 }) {
-	const { addLines, isPending } = useCart();
+	const { addLines, isPending, error } = useCart();
+	const [failed, setFailed] = useState(false);
 
 	const handleClick = async () => {
 		if (onAddToCart) {
 			onAddToCart({ variantId, quantity });
 			return;
 		}
-		// addLines opens the drawer on success and surfaces errors in it.
-		await addLines([{ variantId, quantity }]);
+		// addLines opens the drawer on success. A failure shows below the button.
+		setFailed(!(await addLines([{ variantId, quantity }])));
 	};
 
 	const unavailable = disabled || !variantId;
 
 	return (
+		<>
 		<button
 			type='button'
 			onClick={handleClick}
@@ -35,5 +38,11 @@ export default function AddToCartButton({
 				<CartIcon className='group-hover:text-secondary transition duration-700 group-hover:translate-x-[0.4rem]' />
 			)}
 		</button>
+		{failed && error && (
+			<p role='alert' className='mt-0.5 text-paragraph'>
+				{error}
+			</p>
+		)}
+		</>
 	);
 }

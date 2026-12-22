@@ -22,6 +22,13 @@ import { fetchCartWithTimeout } from '@/lib/cart/cartHelpers';
 
 const CartContext = createContext(null);
 
+// Shown when a cart action call itself fails (network drop, server error).
+const CART_FAILED_MESSAGE = 'Could not update your cart. Please try again.';
+
+// After a failed change, wait this long before re-reading the cart: a change that timed out on
+// our side often still finishes at Shopify a moment later, and an instant re-read misses it.
+const REREAD_DELAY_MS = 1500;
+
 // Dev flag: force the cart refresh to fail ('fail') or never answer ('hang') to check that
 // Checkout still goes through. Only takes effect under `npm run dev`. Keep it null in commits.
 const FORCE_CART_REFRESH = null;
@@ -68,20 +75,34 @@ export function CartProvider({ children }) {
 
 	// Opening the drawer refetches the cart (the drawer shows the cached cart until it lands).
 	const openCart = useCallback(() => {
+		setError(null); // an old message from a button elsewhere doesn't belong in the drawer
 		setIsOpen(true);
 		refreshCart();
 	}, [refreshCart]);
 	const closeCart = useCallback(() => setIsOpen(false), []);
 
-	// Runs a server action, stores the returned cart, reports success.
+	// Runs a server action, stores the returned cart, reports success. Never throws, so a
+	// failure never reaches the error page: it shows as an inline message instead.
+	// A failed change is never retried: a timeout may still have gone through at Shopify. The
+	// cart is re-read instead, after a short pause (still inside the transition, so the buttons stay disabled until
+	// it lands). If that read fails too, the last known cart stays on screen. The cart cookie is
+	// never cleared here.
 	const run = useCallback(
 		(action, { openOnSuccess = false } = {}) =>
 			new Promise((resolve) => {
 				startTransition(async () => {
 					setError(null);
-					const res = await action();
-					if (res.error) {
-						setError(res.error);
+					let res;
+					try {
+						res = await action();
+					} catch (err) {
+						console.error('Cart action failed:', err);
+						res = { cart: null, error: CART_FAILED_MESSAGE };
+					}
+					if (!res || res.error) {
+						setError(res?.error || CART_FAILED_MESSAGE);
+						await new Promise((r) => setTimeout(r, REREAD_DELAY_MS));
+						await refreshCart();
 						resolve(false);
 						return;
 					}
@@ -91,7 +112,7 @@ export function CartProvider({ children }) {
 					resolve(true);
 				});
 			}),
-		[],
+		[refreshCart],
 	);
 
 	// lines: [{ variantId, quantity?, attributes? }]

@@ -16,7 +16,7 @@ const AddBuildToCartButton = ({ config, catalog, rules, validation, hasBasePrice
     const result = validateBuild(config, catalog, rules)
     if (!result.valid) return
 
-    // Opens the drawer on success; errors show in the drawer.
+    // Opens the drawer on success; a failure shows below the button.
     setFailed(!(await addBuild(config)))
   }
 
