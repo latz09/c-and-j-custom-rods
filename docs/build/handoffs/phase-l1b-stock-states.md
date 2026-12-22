@@ -27,7 +27,11 @@
 | `components/cart/CartProvider.js` | Changed | `refreshCart` (through `fetchCartWithTimeout`), run on every `openCart`. Only a Shopify answer replaces the cart. A refresh that started before a mutation finished is dropped (can't restore a removed line). Dev flag `FORCE_CART_REFRESH` ('fail' / 'hang', dev only, null in commits) |
 | `components/cart/CartDrawer.js` | Changed | Checkout refetches the cart before redirecting (`checkoutUrlAfterRefresh`), blocks with a note only when Shopify flags a line. Disabled button while blocked |
 | `components/cart/CartLineItem.js` | Changed | Unavailable line: dimmed image, title (no link), "No longer available", Remove only |
-| `scripts/instock/cart-line-check.mjs` | New | Read only. Prints the raw Storefront answer for each line of a cart (cart id from the `cj_cart_id` cookie) |
+| `scripts/instock/cart-line-check.mjs` | New | Read only. Prints the raw Storefront answer for each line of a cart (cart id from the `cj_cart_id` cookie, URL-encoded or decoded, `?key=` kept) |
+| `tailwind.config.js` | Changed | New color token `alert` (`#B42318`, 6.6:1 on white). The guide has no red or amber; blue and green read as CTA and success |
+| `app/globals.css` | Changed | `.h1-as-h2`: an h1 styled at the h2 size, no uppercase (sold page) |
+| Cart drawer polish (after Jordan's browser test) | Changed | Sold line: alert border and tint, "No longer available" badge with an icon, dimmed grayscale image, struck-through price ("Was" for screen readers), a bordered Remove button. Top notice (`role="alert"`, singular and plural). Subtotal hidden while a sold line is in the cart (Shopify's subtotal can still count it). Note by the disabled Checkout, linked with `aria-describedby` |
+| Sold page polish | Changed | Inside `PageContainer` (clears the fixed nav) with `section-y-padding`; h1 at h2 size; balanced paragraph; buttons full width and stacked on mobile, side by side from `sm` |
 | `scripts/instock/contact-sheet.mjs` | Changed | Comments only: it keeps the pre-L1B order on purpose (Chris's numbers) |
 | `docs/build/guide-chris.md`, `how-to-notes.md`, `plan.md` | Changed | When a rod sells, newest first, Live/Hidden wording; L1B notes; tracker |
 

@@ -10,6 +10,7 @@ import {
 	checkoutUrlAfterRefresh,
 	formatMoney,
 	groupCartLines,
+	countUnavailableLines,
 	hasUnavailableLines,
 } from '@/lib/cart/cartHelpers';
 
@@ -18,7 +19,12 @@ const EASE = [0.25, 0.46, 0.45, 0.94];
 export default function CartDrawer() {
 	const { cart, lines, totalQuantity, isOpen, isPending, error, closeCart, refreshCart } = useCart();
 	const groups = groupCartLines(lines);
-	const blocked = hasUnavailableLines(lines);
+	const unavailableCount = countUnavailableLines(lines);
+	const blocked = unavailableCount > 0;
+	const unavailableNotice =
+		unavailableCount === 1
+			? 'An item in your cart is no longer available. Remove it to check out.'
+			: `${unavailableCount} items in your cart are no longer available. Remove them to check out.`;
 	const [checkingOut, setCheckingOut] = useState(false);
 
 	// Back button from Shopify checkout restores this page from the bfcache with the button
@@ -100,6 +106,19 @@ export default function CartDrawer() {
 							</button>
 						</header>
 
+						{/* Live region is always in the drawer, so a line flagged by the refresh after the
+						    drawer opened is announced too. */}
+						<div role='alert' aria-live='assertive'>
+							{blocked && (
+								<p className='flex items-start gap-0.5 mx-1.25 mt-1 px-0.75 py-0.75 border-2 border-alert bg-alert/5 rounded text-paragraph-sm font-[700] text-dark'>
+									<span className='text-alert mt-0.25'>
+										<WarningIcon />
+									</span>
+									{unavailableNotice}
+								</p>
+							)}
+						</div>
+
 						<div className='flex-1 overflow-y-auto overscroll-contain px-1.25'>
 							{groups.length === 0 ? (
 								<div className='py-2 flex flex-col items-start gap-0.75'>
@@ -132,22 +151,33 @@ export default function CartDrawer() {
 										{error}
 									</p>
 								)}
-								<div className='flex items-center justify-between mb-0.5 text-paragraph-lg font-[700]'>
-									<span>Subtotal</span>
-									<span>{formatMoney(cart?.cost?.subtotalAmount)}</span>
-								</div>
-								<p className='mb-1 text-paragraph-sm'>
-									Shipping and taxes calculated at checkout.
-								</p>
+								{/* Shopify's subtotal can still count a sold line, so it's hidden until the
+								    line is removed rather than shown wrong. */}
+								{blocked ? (
+									<p className='mb-1 text-paragraph-sm'>
+										Subtotal shows once the unavailable {unavailableCount === 1 ? 'item is' : 'items are'} removed.
+									</p>
+								) : (
+									<>
+										<div className='flex items-center justify-between mb-0.5 text-paragraph-lg font-[700]'>
+											<span>Subtotal</span>
+											<span>{formatMoney(cart?.cost?.subtotalAmount)}</span>
+										</div>
+										<p className='mb-1 text-paragraph-sm'>
+											Shipping and taxes calculated at checkout.
+										</p>
+									</>
+								)}
 								{blocked && (
-									<p role='alert' className='mb-0.5 text-paragraph-sm'>
-										Remove the items that are no longer available to check out.
+									<p id='cart-checkout-blocked' className='mb-0.5 text-paragraph-sm font-[700] text-alert'>
+										Remove the unavailable {unavailableCount === 1 ? 'item' : 'items'} to check out.
 									</p>
 								)}
 								{blocked ? (
 									<button
 										type='button'
 										disabled
+										aria-describedby='cart-checkout-blocked'
 										className='block w-full text-center py-0.75 px-1.25 bg-primary text-light text-button rounded opacity-50 cursor-not-allowed'
 									>
 										Checkout
@@ -170,5 +200,16 @@ export default function CartDrawer() {
 				</>
 			)}
 		</AnimatePresence>
+	);
+}
+
+// Triangle with an exclamation mark. Decorative: the notice text says it.
+function WarningIcon() {
+	return (
+		<svg viewBox='0 0 16 16' aria-hidden='true' className='w-1 h-1 shrink-0' fill='none'>
+			<path d='M8 1.75 15 14.25H1L8 1.75Z' stroke='currentColor' strokeWidth='1.5' strokeLinejoin='round' />
+			<path d='M8 6v3.75' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' />
+			<circle cx='8' cy='12' r='0.9' fill='currentColor' />
+		</svg>
 	);
 }

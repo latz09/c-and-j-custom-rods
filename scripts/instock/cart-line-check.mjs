@@ -3,20 +3,37 @@
 //
 // Get the cart ID from the browser: DevTools > Application > Cookies > the site > `cj_cart_id`
 // (it starts with gid://shopify/Cart/). Then, from the repo root:
-//   node --env-file=.env.local scripts/instock/cart-line-check.mjs "gid://shopify/Cart/..."
+//   node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cookie value>"
+// Encoded (gid%3A%2F%2F...) or decoded (gid://...) both work; keep the ?key= part. Quote it.
 //
 // Same API version and token as the site. Never prints the token. Writes nothing.
 
 const domain = process.env.SHOPIFY_STORE_DOMAIN
 const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN
-const cartId = process.argv[2]
+// DevTools may show the cookie URL-encoded (gid%3A%2F%2Fshopify%2FCart%2F...%3Fkey%3D...) or
+// decoded (gid://shopify/Cart/...?key=...). Accept both. The ?key= part is part of the cart ID:
+// keep it, or Shopify returns no cart.
+function normalizeCartId(raw) {
+  let id = (raw || '').trim().replace(/^["']|["']$/g, '')
+  if (id.startsWith('cj_cart_id=')) id = id.slice('cj_cart_id='.length)
+  for (let i = 0; i < 2 && /%[0-9A-Fa-f]{2}/.test(id); i++) {
+    try {
+      id = decodeURIComponent(id)
+    } catch {
+      break
+    }
+  }
+  return id
+}
+
+const cartId = normalizeCartId(process.argv[2])
 
 if (!domain || !token) {
   console.error('Missing Shopify env. Run with: node --env-file=.env.local ...')
   process.exit(1)
 }
-if (!cartId?.startsWith('gid://shopify/Cart/')) {
-  console.error('Pass the cart ID (cookie cj_cart_id), e.g. "gid://shopify/Cart/abc?key=..."')
+if (!cartId.startsWith('gid://shopify/Cart/')) {
+  console.error('Pass the cart ID (cookie cj_cart_id), encoded or not, e.g. "gid://shopify/Cart/abc?key=..."')
   process.exit(1)
 }
 
@@ -46,6 +63,7 @@ const QUERY = `
   }
 `
 
+console.log('Cart ID:', cartId.replace(/key=.*/, 'key=(hidden)'))
 const res = await fetch(`https://${domain}/api/2026-07/graphql.json`, {
   method: 'POST',
   headers: {

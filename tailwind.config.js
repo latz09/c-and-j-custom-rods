@@ -18,6 +18,7 @@ module.exports = {
 			tertiary: '#1075BD', // Fishing Blue (reused — guide had no 6th color)
 			dark: '#161616', // Black
 			light: '#FCFCFC', // White
+			alert: '#B42318', // Not in the guide: sold / unavailable cart lines (L1B). 6.6:1 on white
 			transparent: 'transparent',
 			current: 'currentColor',
 			white: '#ffffff',

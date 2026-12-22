@@ -24,34 +24,52 @@ export default function CartLineItem({ line }) {
 	const attributes = visibleAttributes(line.attributes);
 	const discounts = line.discountAllocations || [];
 
-	// Sold or gone: no link (it would land on the sold page), no quantity or price, only Remove.
-	// The drawer blocks checkout until this line is removed.
+	// Sold or gone: alert border and tint, a badge with an icon (not color alone), dimmed image,
+	// struck-through price, a real Remove button. No product link (it would land on the sold page),
+	// no quantity controls. The drawer blocks checkout until this line is removed.
 	if (isLineUnavailable(line)) {
+		const title = product?.title || 'This item';
 		return (
-			<li className='flex gap-1 py-1 border-b border-accent'>
-				<div className='relative w-6 h-6 shrink-0 bg-accent/30 rounded overflow-hidden opacity-50'>
+			<li className='flex gap-1 my-0.75 p-0.75 border-2 border-alert bg-alert/5 rounded'>
+				<div className='relative w-6 h-6 shrink-0 bg-accent/30 rounded overflow-hidden'>
 					{image?.url && (
 						<Image
 							src={image.url}
 							alt={image.altText || product?.title || ''}
 							fill
 							sizes='96px'
-							className='object-contain p-0.25'
+							className='object-contain p-0.25 opacity-40 grayscale'
 						/>
 					)}
 				</div>
 
 				<div className='flex-1 min-w-0'>
-					<p className='font-[700]'>{product?.title || 'This item'}</p>
-					<p className='text-paragraph-sm font-[700]'>No longer available</p>
-					<button
-						type='button'
-						disabled={isPending}
-						onClick={() => removeLines([line.id])}
-						className='mt-0.5 text-caption underline hover:text-primary transition duration-300 disabled:opacity-50'
-					>
-						Remove
-					</button>
+					<p className='font-[700] text-dark'>{title}</p>
+
+					<p className='mt-0.25'>
+						<span className='inline-flex items-center gap-0.25 rounded-full bg-alert text-white px-0.5 py-0.25 text-paragraph-sm font-[700] leading-none'>
+							<AlertIcon />
+							No longer available
+						</span>
+					</p>
+
+					<div className='flex items-center justify-between gap-0.5 mt-0.75'>
+						<button
+							type='button'
+							disabled={isPending}
+							onClick={() => removeLines([line.id])}
+							aria-label={`Remove ${title} from cart`}
+							className='py-0.5 px-1 bg-white border border-dark text-dark text-button rounded hover:bg-dark hover:text-light transition duration-300 disabled:opacity-50'
+						>
+							Remove
+						</button>
+						{cost?.totalAmount && (
+							<span className='text-dark/60 line-through'>
+								<span className='sr-only'>Was </span>
+								{formatMoney(cost.totalAmount)}
+							</span>
+						)}
+					</div>
 				</div>
 			</li>
 		);
@@ -138,5 +156,16 @@ export default function CartLineItem({ line }) {
 				</button>
 			</div>
 		</li>
+	);
+}
+
+// Exclamation in a circle. Decorative: the badge text says it.
+function AlertIcon() {
+	return (
+		<svg viewBox='0 0 16 16' aria-hidden='true' className='w-[0.875rem] h-[0.875rem] shrink-0' fill='none'>
+			<circle cx='8' cy='8' r='7' stroke='currentColor' strokeWidth='1.5' />
+			<path d='M8 4.25v4.5' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' />
+			<circle cx='8' cy='11.25' r='1' fill='currentColor' />
+		</svg>
 	);
 }
