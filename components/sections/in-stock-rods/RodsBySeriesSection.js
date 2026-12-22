@@ -17,68 +17,27 @@ const TOGGLE_OPTIONS_BY_SEASON = {
 	],
 };
 
+// products are already available-only (the Shopify query filters them), newest first.
 function startingPrice(products) {
-	const available = products.filter((p) => p.availableForSale);
-	const pool = available.length ? available : products;
-	if (!pool.length) return null;
-	return Math.min(
-		...pool.map((p) => Number(p.priceRange.minVariantPrice.amount)),
-	);
-}
-
-function WaterTypeToggle({ activeType, setActiveType }) {
-	return (
-		<div className='flex'>
-			{TOGGLE_OPTIONS.map((opt) => {
-				const active = activeType === opt.type;
-				const isIce = opt.type === 'ice';
-				const activeBg = isIce ? 'bg-primary' : 'bg-secondary';
-				const activeText = isIce ? 'text-white' : '';
-
-				return (
-					<button
-						key={opt.type}
-						type='button'
-						onClick={() => setActiveType(opt.type)}
-						aria-pressed={active}
-						className={`py-1 px-1.5 rounded transition-colors duration-300 ${active ? activeBg : ''}`}
-					>
-						<h6
-							className={`transition-colors duration-300 ${active ? activeText : ''}`}
-						>
-							{opt.label}
-						</h6>
-					</button>
-				);
-			})}
-		</div>
-	);
+	if (!products.length) return null;
+	return Math.min(...products.map((p) => Number(p.priceRange.minVariantPrice.amount)));
 }
 
 function SeriesCard({ series: s, index }) {
 	const CTA_CLASSES = 'px-1.25 bg-primary text-light group-hover:bg-dark';
 
+	// Every card links. A series with no available rods still opens its page, which shows the
+	// empty state and a custom-build link.
 	const price = startingPrice(s.products);
-	const hasStock = s.products.some((p) => p.availableForSale);
-	// CMS "Coming soon" status, or a live series that has no Shopify products:
-	// label and no link, so a card never leads to an empty series page.
-	const isSeriesComingSoon = s.inStockStatus === 'comingSoon';
-	const isComingSoon = isSeriesComingSoon || s.products.length === 0;
-	const Wrapper = isComingSoon ? 'div' : Link;
-	const wrapperProps = isComingSoon
-		? { className: 'group' }
-		: { href: `/shop/rods/${s.slug}`, className: 'group' };
-
-	let ctaLabel = `Shop ${s.name}`;
-	if (isComingSoon) ctaLabel = 'Coming soon';
-	else if (!hasStock && s.products.length > 0) ctaLabel = `View ${s.name}`;
+	const isEmpty = s.products.length === 0;
+	const ctaLabel = isEmpty ? `View ${s.name}` : `Shop ${s.name}`;
 
 	return (
 		<div
 			className='bg-light bg-gradient-to-b from-light via-accent/0 to-accent/60 p-2 border border-[#D2D2D2] rounded animate-[fade-in-up_0.4s_ease-out_backwards]'
 			style={{ animationDelay: `${index * 60}ms` }}
 		>
-			<Wrapper {...wrapperProps}>
+			<Link href={`/shop/rods/${s.slug}`} className='group'>
 				<div className='flex flex-col items-end gap-0.5'>
 					<span
 						className={`rounded-full px-0.75 py-0.25 text-paragraph-sm font-[700] leading-[140%] text-dark ${
@@ -88,15 +47,9 @@ function SeriesCard({ series: s, index }) {
 						{s.applicationType === 'ice' ? 'Ice fishing' : 'Open water'}
 					</span>
 
-					{isComingSoon && (
+					{isEmpty && (
 						<span className='rounded-full bg-[#D2D2D2] px-0.75 py-0.25 text-paragraph-sm font-[700] leading-[140%] text-dark'>
-							Coming soon
-						</span>
-					)}
-
-					{!isComingSoon && !hasStock && s.products.length > 0 && (
-						<span className='rounded-full bg-[#D2D2D2] px-0.75 py-0.25 text-paragraph-sm font-[700] leading-[140%] text-dark'>
-							Out of stock
+							None available right now
 						</span>
 					)}
 				</div>
@@ -111,9 +64,8 @@ function SeriesCard({ series: s, index }) {
 				</div>
 
 				<h4>{s.name}</h4>
-				{/* No price line when the series has no Shopify products yet. This used to
-				    fall back to a hardcoded "$229.99", which showed on every empty card. */}
-				{!isComingSoon && price != null && (
+				{/* No price line when the series has no available rods. */}
+				{price != null && (
 					<p className='mt-0.75 lg:mt-1 mb-1 lg:mb-1.5 text-paragraph-lg'>
 						{`Starting at $${price.toFixed(2)}`}
 					</p>
@@ -136,7 +88,7 @@ function SeriesCard({ series: s, index }) {
 						<Arrow />
 					</span>
 				</span>
-			</Wrapper>
+			</Link>
 		</div>
 	);
 }

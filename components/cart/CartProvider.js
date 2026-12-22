@@ -6,6 +6,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	useTransition,
 } from 'react';
@@ -25,6 +26,9 @@ export function CartProvider({ children }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [error, setError] = useState(null);
 	const [isPending, startTransition] = useTransition();
+	// Bumped by every mutation result. A refresh that started before a mutation finished is
+	// stale and is dropped, so it can't put back a line the customer just removed.
+	const cartVersion = useRef(0);
 
 	// Load the existing cart once on mount.
 	useEffect(() => {
@@ -37,7 +41,21 @@ export function CartProvider({ children }) {
 		};
 	}, []);
 
-	const openCart = useCallback(() => setIsOpen(true), []);
+	// Fresh cart from Shopify, so a rod that sold while the tab was open shows as unavailable.
+	// Returns { ok, cart }. ok is false when the fetch failed; the current cart stays as it is.
+	const refreshCart = useCallback(async () => {
+		const startedAt = cartVersion.current;
+		const res = await getCartAction();
+		if (res.error) return { ok: false, cart: null };
+		if (startedAt === cartVersion.current) setCart(res.cart);
+		return { ok: true, cart: res.cart };
+	}, []);
+
+	// Opening the drawer refetches the cart (the drawer shows the cached cart until it lands).
+	const openCart = useCallback(() => {
+		setIsOpen(true);
+		refreshCart();
+	}, [refreshCart]);
 	const closeCart = useCallback(() => setIsOpen(false), []);
 
 	// Runs a server action, stores the returned cart, reports success.
@@ -52,6 +70,7 @@ export function CartProvider({ children }) {
 						resolve(false);
 						return;
 					}
+					cartVersion.current += 1;
 					setCart(res.cart);
 					if (openOnSuccess) setIsOpen(true);
 					resolve(true);
@@ -98,13 +117,14 @@ export function CartProvider({ children }) {
 			error,
 			openCart,
 			closeCart,
+			refreshCart,
 			addLines,
 			addBuild,
 			updateLine,
 			updateLines,
 			removeLines,
 		}),
-		[cart, isOpen, isPending, error, openCart, closeCart, addLines, addBuild, updateLine, updateLines, removeLines],
+		[cart, isOpen, isPending, error, openCart, closeCart, refreshCart, addLines, addBuild, updateLine, updateLines, removeLines],
 	);
 
 	return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -2,6 +2,7 @@ import { buildPageMetadata as BPM } from '@/utils/seo/buildPageMetadata';
 import { fetchContent as fc } from '@/utils/cms/fetchContent';
 import { getProductsByTagQuery } from '@/utils/shopify/getProductsByTagQuery';
 import { getProductsByCollection } from '@/utils/shopify/getProductsByCollection';
+import { ROD_LIST_OPTIONS } from '@/utils/shopify/rodListOptions';
 import { FETCH_IN_STOCK_RODS_PAGE_QUERY as Q } from '@/data/queries/pages/FETCH_IN_STOCK_RODS_PAGE_QUERY';
 import { FETCH_ALL_RODSERIES_QUERY as SERIES_Q } from '@/data/queries/rodSeries/FETCH_ALL_RODSERIES_QUERY';
 import PageContainer from '@/components/animations/PageContainer';
@@ -23,11 +24,12 @@ const InStockRods = async () => {
 			(seriesList ?? []).map(async (series) => {
 				const products = await getProductsByTagQuery(
 					`tag:'${series.applicationType}' AND tag:'${series.slug}'`,
+					ROD_LIST_OPTIONS,
 				);
 				return { ...series, products };
 			}),
 		),
-		getProductsByCollection('in-stock-rods'),
+		getProductsByCollection('in-stock-rods', ROD_LIST_OPTIONS),
 	]);
 
 	return (

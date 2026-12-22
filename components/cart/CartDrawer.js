@@ -1,18 +1,44 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useCart } from '@/components/cart/CartProvider';
 import CartLineItem from '@/components/cart/CartLineItem';
 import CartBuildItem from '@/components/cart/CartBuildItem';
-import { formatMoney, groupCartLines } from '@/lib/cart/cartHelpers';
+import { formatMoney, groupCartLines, hasUnavailableLines } from '@/lib/cart/cartHelpers';
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
 export default function CartDrawer() {
-	const { cart, lines, totalQuantity, isOpen, isPending, error, closeCart } = useCart();
+	const { cart, lines, totalQuantity, isOpen, isPending, error, closeCart, refreshCart } = useCart();
 	const groups = groupCartLines(lines);
+	const blocked = hasUnavailableLines(lines);
+	const [checkingOut, setCheckingOut] = useState(false);
+
+	// Back button from Shopify checkout restores this page from the bfcache with the button
+	// still in its "checking" state.
+	useEffect(() => {
+		const onShow = (e) => e.persisted && setCheckingOut(false);
+		window.addEventListener('pageshow', onShow);
+		return () => window.removeEventListener('pageshow', onShow);
+	}, []);
+
+	// Refetch right before leaving for Shopify, so a rod that sold since the drawer opened is
+	// caught here. If the refetch fails, go with the cart we have (Shopify checkout still won't
+	// sell a sold-out rod).
+	async function goToCheckout(e) {
+		e.preventDefault();
+		if (checkingOut) return;
+		setCheckingOut(true);
+		const res = await refreshCart();
+		const fresh = res.ok ? res.cart : cart;
+		if (!fresh?.checkoutUrl || hasUnavailableLines(fresh.lines?.nodes)) {
+			setCheckingOut(false);
+			return;
+		}
+		window.location.assign(fresh.checkoutUrl);
+	}
 
 	// Lock page scroll and close on Escape while open.
 	useEffect(() => {
@@ -108,15 +134,31 @@ export default function CartDrawer() {
 								<p className='mb-1 text-paragraph-sm'>
 									Shipping and taxes calculated at checkout.
 								</p>
-								<a
-									href={cart?.checkoutUrl}
-									aria-disabled={isPending}
-									className={`block text-center py-0.75 px-1.25 bg-primary hover:bg-dark transition duration-300 text-light text-button rounded ${
-										isPending ? 'opacity-50 pointer-events-none' : ''
-									}`}
-								>
-									Checkout
-								</a>
+								{blocked && (
+									<p role='alert' className='mb-0.5 text-paragraph-sm'>
+										Remove the items that are no longer available to check out.
+									</p>
+								)}
+								{blocked ? (
+									<button
+										type='button'
+										disabled
+										className='block w-full text-center py-0.75 px-1.25 bg-primary text-light text-button rounded opacity-50 cursor-not-allowed'
+									>
+										Checkout
+									</button>
+								) : (
+									<a
+										href={cart?.checkoutUrl}
+										onClick={goToCheckout}
+										aria-disabled={isPending || checkingOut}
+										className={`block text-center py-0.75 px-1.25 bg-primary hover:bg-dark transition duration-300 text-light text-button rounded ${
+											isPending || checkingOut ? 'opacity-50 pointer-events-none' : ''
+										}`}
+									>
+										{checkingOut ? 'Checking your cart...' : 'Checkout'}
+									</a>
+								)}
 							</footer>
 						)}
 					</motion.aside>

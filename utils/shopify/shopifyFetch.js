@@ -25,6 +25,10 @@ export async function shopifyFetch({ query, variables, cache, revalidate = 60 })
       ...cacheOptions,
     })
 
+    // A non-OK status must throw, never read as "no product": the rod page shows the sold page
+    // only for a clean answer with no product (see app/shop/rods/[slug]/page.js).
+    if (!res.ok) throw new Error(`Shopify API responded ${res.status}`)
+
     const json = await res.json()
 
     if (json.errors) {

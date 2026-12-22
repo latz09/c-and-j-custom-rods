@@ -4,13 +4,15 @@
 // Storefront API separately using:
 //   query: "tag:'" + applicationType + "' AND tag:'" + slug + "'"
 // There is no Shopify collection for a series — tags only, no collection(handle:) lookup.
-// Series with inStockStatus hidden or comingSoon return null (the page 404s). An empty
-// inStockStatus counts as live.
+// Only inStockStatus "hidden" returns null (the page 404s). Live, empty, or a leftover
+// "comingSoon" all load the page; an empty series shows its empty state.
+// builderStatus picks the empty state's custom-build link (series builder only when live).
 
-export const FETCH_SERIES_LANDING_PAGE_QUERY = `*[_type == "rodSeries" && slug == $slug && !(inStockStatus in ["hidden", "comingSoon"])][0]{
+export const FETCH_SERIES_LANDING_PAGE_QUERY = `*[_type == "rodSeries" && slug == $slug && inStockStatus != "hidden"][0]{
   name,
   slug,
   applicationType,
+  builderStatus,
   description,
   heroImage{asset->{url}, hotspot}
 }`

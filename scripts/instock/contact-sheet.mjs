@@ -7,6 +7,8 @@
 // runs (utils/shopify/getProductsByTagQuery.js: same query string, first: 50, no sortKey) and numbers
 // the rods 1..n in the order Shopify returns them, which is the order the site shows. Then it marks
 // the rods on scripts/instock/removal-list.json.
+// Since L1B the site sorts newest first and hides sold rods. This script keeps the pre-L1B call
+// on purpose: Chris's Dec 20 numbers refer to that order.
 //
 // Output (scripts/output is gitignored):
 //   scripts/output/contact-sheet.html   photo, number, title, handle, REMOVE in red. For Chris to check.
@@ -46,7 +48,7 @@ if (!storeArg && storeHandle === domain) {
 	console.warn('SHOPIFY_STORE_DOMAIN is not a myshopify.com domain. Admin links may be wrong: pass --store <handle>.')
 }
 
-// Must match utils/shopify/getProductsByTagQuery.js (query string, first, no sortKey).
+// The pre-L1B series call (query string, first: 50, no sortKey), the order Chris numbered from.
 const PRODUCTS_BY_QUERY = `
   query GetProductsByQuery($query: String!, $first: Int!) {
     products(first: $first, query: $query) {
