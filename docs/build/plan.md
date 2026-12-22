@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 22, 2026 (L1B done in code, browser checklist pending)
+**Last updated:** Dec 22, 2026 (L1B done)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -39,7 +39,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Superseded by the Launch track (L1A to L5). Items mapped in "Launch track" below | |
 | L0 | Launch track planning (this plan section) | 8D-alt | Done | none (planning only, see the Launch track section) |
 | L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
-| L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done in code (Jordan: browser checklist in the handoff, then merge) | `handoffs/phase-l1b-stock-states.md` |
+| L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Done (browser checklist passed Dec 22; Jordan pushes and merges) | `handoffs/phase-l1b-stock-states.md` |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Not started | |
 | L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
 | L3B | Cleanup, Lighthouse and accessibility pass, analytics events, final review checklist for Chris | L3A | Not started | |
@@ -377,7 +377,7 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 
 **Done when:** a series with no rods shows the empty state, unavailable rods are in no grid, grids are newest first, a made-up or archived rod handle shows the sold page with a 404 status, and a cart holding a sold rod flags it and blocks checkout until it is removed.
 
-**As built:** all eight tasks on `phase-l1b-stock-states` (frontend only). Rod grids filter availability in the Shopify query, sort newest first with `reverse: true` (without it both sort keys are oldest first, checked on real data), and fetch up to 250 (`ROD_LIST_OPTIONS`; the old 50 was cutting the All Rods grid at 50 of 57). Reels and apparel unchanged. The empty state links to the series builder only when its `builderStatus` is live. Sold page checked on a production build: 404, one `noindex`, and a Shopify error gives a 500, not the sold page. Cart refetches on open and before checkout. Extras: `WaterTypeBadge.js` deleted, `shopifyFetch` throws on non-OK status, home featured product falls back to the newest available rod, read-only `cart-line-check.mjs`. Every dynamic-route 404 renders on the client (`__next_error__`), which predates L1B; carried to L3A. Details in `handoffs/phase-l1b-stock-states.md`.
+**As built:** all eight tasks on `phase-l1b-stock-states` (frontend only). Rod grids filter availability in the Shopify query, sort newest first with `reverse: true` (without it both sort keys are oldest first, checked on real data), and fetch up to 250 (`ROD_LIST_OPTIONS`; the old 50 was cutting the All Rods grid at 50 of 57). Reels and apparel unchanged. The empty state links to the series builder only when its `builderStatus` is live. Sold page checked on a production build: 404, one `noindex`, and a Shopify error gives a 500, not the sold page. Cart refetches on open and before checkout. Extras: `WaterTypeBadge.js` deleted, `shopifyFetch` throws on non-OK status, home featured product falls back to the newest available rod, read-only `cart-line-check.mjs`. Every dynamic-route 404 renders on the client (`__next_error__`), which predates L1B; carried to L3A. After Jordan's browser test: the sold cart line is more visible (alert color token, badge, top notice, subtotal hidden while a sold line is in the cart), the sold page got section spacing, and the cart refresh has a 5 second timeout that never blocks checkout. Real sold-line shape: Shopify keeps the line with full data and `availableForSale: false`, even after archiving. Details in `handoffs/phase-l1b-stock-states.md`.
 
 ### L2: Auto-remove on sale
 

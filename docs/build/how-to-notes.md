@@ -270,6 +270,7 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 ### Sold rods in the cart [Both]
 - The cart refetches from Shopify each time it opens and again when Checkout is pressed. A sold rod line shows "No longer available" with only Remove, and Checkout is disabled with a note until it is removed. Custom build lines are never flagged (the helper products are untracked). If Shopify doesn't answer within 5 seconds, or errors, Checkout goes ahead with the cart on screen: Shopify checkout itself won't sell a sold-out rod, so a slow or failed check never traps a customer. [Both]
 - `node --env-file=.env.local scripts/instock/cart-line-check.mjs "<cart id>"` (read only) prints what Shopify returns for each line. The cart id is the `cj_cart_id` cookie. [Jordan]
+- What Shopify returns for a sold rod's line (checked Dec 22): the line stays in the cart with full product data, `availableForSale: false` and `quantityAvailable: 0`, even after the product is archived. That flag is what the drawer reads. The subtotal is hidden while such a line is in the cart. [Jordan]
 
 ### All dynamic 404s render on the client [Jordan]
 - Any `notFound()` from a dynamic route (`/shop/rods/[slug]`, reels, apparel, builder) returns 404 with `<html id="__next_error__">`: the body is filled in by JavaScript, not in the server HTML. Status and `noindex` are correct. Plain unknown URLs (no route) render on the server. Not caused by L1B; for L3A's 404 work.

@@ -1,11 +1,11 @@
 # Phase L1B Handoff: Stock states (frontend)
 
 **Date:** 2026-12-22
-**Status:** Complete in code. Waiting on Jordan's browser checklist before merge
+**Status:** Complete. Browser checklist passed (Jordan, Dec 22)
 **Next phase:** L2, Auto-remove on sale
 
 ## Repo state at end of phase
-- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l1b-stock-states` (from `master` at `8a243bf9`), code commit `d8f86469`, docs commit on top (branch tip). Merged to `master`: pending, not until the checklist below passes
+- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l1b-stock-states` (from `master` at `8a243bf9`), commits `d8f86469` (stock states), `c65bc8ec` (cart refresh timeout), `d04e9e7d` (cart line and sold page polish), plus docs commits; the branch tip is the commit that marks L1B done. Merged to `master`: pending (Jordan pushes and merges)
 - CMS `latz09/c-and-j-custom-rods-cms`: untouched (`main` at `c26e7c1`)
 - Pushed: no
 
@@ -78,6 +78,12 @@ robots meta on an available rod page: none (indexable)
 ## Admin changes outside the code
 - None. Nothing written to Shopify or Sanity. The checklist below has Jordan set one rod to 0 and back to 1 by hand.
 
+## Browser test results (Jordan, Dec 22)
+- Checklist passed: the sold line is flagged in the cart and the sold page works.
+- **Real shape of a sold cart line** (`cart-line-check.mjs`): with the rod at 0, Shopify keeps the line in the cart with full merchandise and product data, `availableForSale: false` and `quantityAvailable: 0`. After also archiving the product, the response was identical: the line did not drop out and `merchandise` was not null. So the line is flagged through `availableForSale: false`. The no-merchandise handling in `isLineUnavailable` stays as a fallback.
+- **Subtotal:** stays hidden while an unavailable line is in the cart. The script doesn't print cost, so whether Shopify's subtotal counts a sold line is unknown, and it doesn't need answering.
+- The drawer styling (alert line, badge, top notice with singular and plural, note by Checkout) is approved.
+
 ## Decisions made this phase
 - Newest first and the 250 limit apply to rods only, through `ROD_LIST_OPTIONS`. Reels and apparel unchanged (Jordan, Dec 22).
 - Empty-state build button respects `builderStatus` (Jordan, Dec 22).
@@ -89,7 +95,7 @@ robots meta on an available rod page: none (indexable)
 - `shopifyFetch` non-OK status check, the 250 limit and the featured product fallback were not in the plan.
 - The sold page's `<title>` is the site default ("C & J Custom Rods"), not "Rod not available": on a 404 Next keeps the root title.
 
-## Browser checklist (Jordan)
+## Browser checklist (Jordan, passed Dec 22)
 Run against a production build (`npm run build`, then `npm start`, http://localhost:3000) or the Vercel preview after pushing. Not `npm run dev`. Test rod: **Hole Hog #3** `28-black-hole-hog-brown-threads-custom-cork-straight-grip`. Timing: after a change in Shopify, wait about 90 seconds, then refresh twice (the first refresh triggers the rebuild, the second shows it). The cart has no cache and changes right away.
 
 1. **Before touching Shopify.**
@@ -120,7 +126,6 @@ Run against a production build (`npm run build`, then `npm start`, http://localh
 ## Known issues / loose ends
 - **Every dynamic-route 404 renders on the client.** The sold page (and unknown reels, apparel and builder slugs, which already did this) come back as `404` with `<html id="__next_error__">`: the visible content is filled in by JavaScript from the page payload, not in the server HTML. Status and `noindex` are right, and a browser shows the page. Calling `notFound()` from `generateMetadata` too made no difference (tried, reverted). Plain unknown URLs render on the server. Carry to L3A (404 work).
 - **Timing:** a sold rod can still show for about 70 seconds (60 second Shopify data cache plus the 10 second page revalidate). Buying it in that window fails in the cart (flagged) or at Shopify checkout. L2's webhook closes it.
-- **Sold cart line shape:** not seen yet. The code handles both "variant with `availableForSale: false`" and "no variant / no product". Checklist step 3 gives the real answer. If an archived product's line just disappears from the cart, nothing more is needed.
 - No timeout on server-side Shopify calls: a hung request ends in a function timeout (5xx), never the sold page. Moved to L3B.7, with a branded `app/error.js` in L3B.6.
 - The sitemap build still prints `latzwebdesign.com` URLs (L3A).
 - Lint warning in `ApparelProductDetail.js`, carried to L3B.1.
