@@ -2,6 +2,11 @@ const domain = process.env.SHOPIFY_STORE_DOMAIN
 const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN
 const apiVersion = '2026-07'
 
+// Every cached Shopify read carries this tag. The webhook route (app/api/shopify-webhook) clears
+// it when Shopify reports a product or inventory change, so a sold or restocked rod shows within
+// seconds instead of after the 60 second revalidate.
+export const SHOPIFY_CATALOG_TAG = 'shopify-catalog'
+
 /**
  * Storefront API request.
  *
@@ -9,10 +14,19 @@ const apiVersion = '2026-07'
  * - Default: cached, revalidates every 60s (catalog reads).
  * - `revalidate: n`: cached, revalidates every n seconds.
  * - `cache: 'no-store'`: never cached. Use for every cart read and mutation.
+ * - `tags`: cache tags for cached reads. Default [SHOPIFY_CATALOG_TAG], so every catalog read
+ *   (grids, series pages, product pages, featured product, builder base prices) is cleared by the
+ *   webhook. Ignored with `no-store`.
  */
-export async function shopifyFetch({ query, variables, cache, revalidate = 60 }) {
+export async function shopifyFetch({
+  query,
+  variables,
+  cache,
+  revalidate = 60,
+  tags = [SHOPIFY_CATALOG_TAG],
+}) {
   const cacheOptions =
-    cache === 'no-store' ? { cache: 'no-store' } : { next: { revalidate } }
+    cache === 'no-store' ? { cache: 'no-store' } : { next: { revalidate, tags } }
 
   try {
     const res = await fetch(`https://${domain}/api/${apiVersion}/graphql.json`, {
