@@ -5,8 +5,8 @@
 **Next phase:** L1B, Stock states (frontend)
 
 ## Repo state at end of phase
-- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l1a-instock-tools` (from `master` at `fa1b1923`), last commit `HASH_FE`. Merged to `master`: pending
-- CMS `latz09/c-and-j-custom-rods-cms`: branch `phase-l1a-instock-tools` (from `main` at `300583a`), last commit `HASH_CMS`. Merged to `main`: pending
+- Frontend `latz09/c-and-j-custom-rods`: branch `phase-l1a-instock-tools` (from `master` at `fa1b1923`), scripts commit `74d5aab4`, docs commit `45e7639b`, plus the commit that fills in these hashes. Merged to `master`: pending
+- CMS `latz09/c-and-j-custom-rods-cms`: branch `phase-l1a-instock-tools` (from `main` at `300583a`), last commit `c26e7c1`. Merged to `main`: pending
 - Pushed: no, neither branch
 
 ## What got built
