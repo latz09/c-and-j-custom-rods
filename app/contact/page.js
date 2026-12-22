@@ -6,7 +6,7 @@ import ContactBusinessInfo from '@/components/sections/contact/ContactBusinessIn
 import SubmitContactForm from '@/components/sections/contact/SubmitContactForm';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/contact', query: Q });
+	return BPM({ slug: '/contact', query: Q, fallbackTitle: 'Contact' });
 }
 
 const Contact = async () => {

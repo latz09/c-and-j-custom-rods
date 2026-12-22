@@ -7,7 +7,7 @@ import ReviewsContainer from '@/components/sections/reviews/ReviewsContainer';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/reviews', query: Q });
+	return BPM({ slug: '/reviews', query: Q, fallbackTitle: 'Reviews' });
 }
 
 const Reviews = async () => {

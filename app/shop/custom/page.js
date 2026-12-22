@@ -9,7 +9,7 @@ import SeriesPicker from '@/components/sections/rod-builder/SeriesPicker';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/shop/custom', query: METADATA_Q });
+	return BPM({ slug: '/shop/custom', query: METADATA_Q, fallbackTitle: 'Custom Rod Builder' });
 }
 
 const CustomBuilder = async () => {

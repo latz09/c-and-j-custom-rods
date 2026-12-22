@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import Footer from '@/components/layout/navigation/Footer';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 import { buildOrganizationSchema } from '@/lib/seo/buildOrganizationSchema';
+import { SITE_URL, FALLBACK_OG_IMAGE } from '@/utils/seo/siteDefaults';
 import JsonLd from '@/components/seo/JsonLd';
 import NavigationContainer from '@/components/layout/navigation/NavigationContainer';
 import { CartProvider } from '@/components/cart/CartProvider';
@@ -31,10 +32,14 @@ const robotoCondensedBody = Roboto_Condensed({
 
 export async function generateMetadata() {
 	const seo = await fetchSeoSettings();
-	if (!seo) return {};
+	// metadataBase from the code constant, never Sanity seoSettings.siteUrl (see siteDefaults.js).
+	if (!seo) return { metadataBase: new URL(SITE_URL) };
+	const ogImage = seo.ogImage ?? FALLBACK_OG_IMAGE;
 
+	// Defaults for pages that set no metadata of their own (404s). No canonical and no og:url here:
+	// each indexable page sets its own through buildPageMetadata, and the sold page must have none.
 	return {
-		metadataBase: new URL(seo.siteUrl),
+		metadataBase: new URL(SITE_URL),
 		applicationName: seo.siteName,
 		title: {
 			default: seo.defaultTitle,
@@ -49,9 +54,8 @@ export async function generateMetadata() {
 		openGraph: {
 			title: seo.defaultTitle,
 			description: seo.defaultDescription,
-			url: seo.siteUrl,
 			siteName: seo.siteName,
-			images: [{ url: seo.ogImage, width: 1200, height: 630 }],
+			images: [{ url: ogImage, width: 1200, height: 630 }],
 			type: 'website',
 		},
 		twitter: {
@@ -59,7 +63,7 @@ export async function generateMetadata() {
 			title: seo.defaultTitle,
 			description: seo.defaultDescription,
 			...(seo.twitterHandle && { creator: seo.twitterHandle }),
-			images: [seo.ogImage],
+			images: [ogImage],
 		},
 	};
 }

@@ -1,5 +1,17 @@
 
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
+import { seoMetadata } from '@/utils/seo/buildPageMetadata';
+
+export async function generateMetadata() {
+	const site = await fetchSeoSettings();
+	if (!site) return {};
+	return seoMetadata({
+		site,
+		path: '/legal/privacy-policy',
+		title: 'Privacy Policy',
+		description: `How ${site.siteName} collects, uses and protects your information.`,
+	});
+}
 
 
 const effectiveDate = 'January 1, 2025';

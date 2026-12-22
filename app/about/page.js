@@ -9,7 +9,7 @@ import OurCommitment from '@/components/sections/about-page/OurCommitment';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/about', query: Q });
+	return BPM({ slug: '/about', query: Q, fallbackTitle: 'About Us' });
 }
 
 const About = async () => {

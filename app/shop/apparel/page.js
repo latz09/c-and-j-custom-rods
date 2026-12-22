@@ -8,7 +8,7 @@ import ApparelGrid from '@/components/sections/apparel/ApparelGrid';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/shop/apparel', query: Q });
+	return BPM({ slug: '/shop/apparel', query: Q, fallbackTitle: 'Apparel' });
 }
 
 const ApparelHub = async () => {

@@ -10,7 +10,7 @@ import ReelCard from '@/components/sections/reels/ReelCard';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/shop/reels', query: Q });
+	return BPM({ slug: '/shop/reels', query: Q, fallbackTitle: 'Reels' });
 }
 
 const ReelsHub = async () => {

@@ -12,7 +12,7 @@ import AllRodsSection from '@/components/sections/in-stock-rods/AllRodsSection';
 import CallToAction from '@/components/ui/CallToActions';
 
 export async function generateMetadata() {
-	return BPM({ slug: '/shop/rods', query: Q });
+	return BPM({ slug: '/shop/rods', query: Q, fallbackTitle: 'In-Stock Rods' });
 }
 
 const InStockRods = async () => {

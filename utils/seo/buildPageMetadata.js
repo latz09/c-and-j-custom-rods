@@ -1,38 +1,70 @@
 // utils/seo/buildPageMetadata.js
 
-import { fetchContent }     from '@/utils/cms/fetchContent'
-import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings'
+import { fetchContent }      from '@/utils/cms/fetchContent'
+import { fetchSeoSettings }  from '@/utils/cms/fetchSeoSettings'
+import { FALLBACK_OG_IMAGE } from '@/utils/seo/siteDefaults'
 
-export async function buildPageMetadata({ slug, query }) {
+// Shared metadata for every indexable page: title, description, canonical, Open Graph, Twitter.
+// Relative paths resolve against metadataBase (SITE_URL, set in app/layout.js).
+// Next merges metadata shallowly: a page that sets openGraph or twitter replaces the layout's whole
+// object, so siteName and type are repeated here.
+// `title` is the page's own title; the layout's template adds " | C & J Custom Rods". Pass
+// { absolute: '...' } for a title that should not get the template (the home page).
+// `image` is a URL. Width and height only when known (the 1200x630 defaults); Shopify and Sanity
+// photos go without them.
+export function seoMetadata({ site, path, title, description, image, keywords, noIndex = false }) {
+	const ogTitle = typeof title === 'string'
+		? (site?.titleTemplate ? site.titleTemplate.replace('%s', title) : title)
+		: title?.absolute
+
+	const ogImage = image
+		? { url: image }
+		: { url: site?.ogImage ?? FALLBACK_OG_IMAGE, width: 1200, height: 630 }
+
+	return {
+		title,
+		description,
+		...(keywords && { keywords }),
+		alternates: { canonical: path },
+		robots: { index: !noIndex, follow: true },
+		openGraph: {
+			title: ogTitle,
+			description,
+			url: path,
+			siteName: site?.siteName,
+			type: 'website',
+			images: [ogImage],
+		},
+		twitter: {
+			card: 'summary_large_image',
+			title: ogTitle,
+			description,
+			images: [ogImage.url],
+		},
+	}
+}
+
+// Metadata for a Sanity-driven page. Page `seo` fields win; otherwise `fallbackTitle` (code) and the
+// site defaults. Without a fallbackTitle the site's default title is used as-is (home page).
+export async function buildPageMetadata({ slug, query, fallbackTitle }) {
 	const [pageData, site] = await Promise.all([
 		fetchContent(query),
 		fetchSeoSettings(),
 	])
 
-	// seoSettings document not created in Sanity yet — return empty until it exists
+	// seoSettings document not created in Sanity yet: return empty until it exists
 	if (!site) return {}
 
-	const seo = pageData?.seo
+	// Most page queries return seo at the top level; the In-Stock Rods query nests it under `page`.
+	const seo = pageData?.seo ?? pageData?.page?.seo
 
-	return {
-		title:       seo?.title       ?? site.defaultTitle,
+	return seoMetadata({
+		site,
+		path:        slug,
+		title:       seo?.title ?? fallbackTitle ?? { absolute: site.defaultTitle },
 		description: seo?.description ?? site.defaultDescription,
-		keywords:    seo?.keywords    ?? site.keywords,
-		alternates: {
-			canonical: slug,
-		},
-		robots: {
-			index:  seo?.noIndex ? false : true,
-			follow: true,
-		},
-		openGraph: {
-			title:       seo?.title       ?? site.defaultTitle,
-			description: seo?.description ?? site.defaultDescription,
-			images: [{
-				url:    seo?.ogImage ?? site.ogImage,
-				width:  1200,
-				height: 630,
-			}],
-		},
-	}
+		image:       seo?.ogImage,
+		keywords:    seo?.keywords ?? site.keywords,
+		noIndex:     seo?.noIndex,
+	})
 }
