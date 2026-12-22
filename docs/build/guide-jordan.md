@@ -54,6 +54,7 @@ Edit the variant price in Custom Rod Build. Both "Starting at" and the charge fo
 Two separate fields on `rodSeries`:
 - `builderStatus` (Rod Builder tab): the builder.
 - `inStockStatus` (main fields): the In-Stock Rods pages. Hidden removes the card and the series page returns 404. Empty counts as live.
+- `inStockStatus` options are Live and Hidden only since L1A (Coming soon removed; an empty live series gets an empty state from L1B). `builderStatus` keeps Coming soon.
 
 Bass Casting, Musky Casting and Musky Spinning are hidden in both until relaunched (open question 7). They exist to hold their 21 applications.
 
@@ -95,6 +96,7 @@ Studio, SEO Settings: Email Logo and Site Name. No logo means the header shows t
 - `npm run lint` and `npm run build` before any merge.
 - `node scripts/check-builder.mjs`: logic checks against the live dataset (30 of 30 at Phase 5). It reads Sanity, so it needs the env file.
 - Shopify check from Nov 20, 2026: both helper products returned, 7 base variants, 18 option variants, all available. Base prices then: Hole Hog $119, Hog Whip $119, Carbon Crush $124.99, Eyece Commander $129.99, Bass Spinning $229.99, Walleye Spinning $234.99, Panfish Spinning $219.99.
+- In-stock tools (L1A, details in `how-to-notes.md`): `node --env-file=.env.local scripts/instock/contact-sheet.mjs` (numbered contact sheet and delete list, read only) and `node scripts/instock/inventory-audit.mjs` (reads the product export CSV in `scripts/input/`). Output goes to `scripts/output/`, both folders gitignored.
 - Order properties on an order: Series, Length or Application, Blank Color, Primary Thread, Accent Thread, Grip, Sticker Text, hidden `_buildId`. Both lines carry them.
 
 ## 7. Contact form

@@ -1,6 +1,6 @@
 # Open items from the Sept 2 client meeting
 
-**Last updated:** Dec 18, 2026
+**Last updated:** Dec 22, 2026 (item 7, L1A)
 
 Everything the Sept 2 meeting left open that is not rod builder work. The builder is finished (Phases 5 to 7) and none of these were ever blocked by it. Original meeting context is the frozen `current/cj-consolidated-handoff-2026-09-02.md` in the claude.ai Project.
 
@@ -8,12 +8,57 @@ Everything the Sept 2 meeting left open that is not rod builder work. The builde
 
 | # | Item | State | Blocks / blocked by | Lands in |
 |---|---|---|---|---|
-| 1 | Shipping: Shippo vs Shopify native | Decided, recommendation ready to send | Blocks 2 | Phase 8B-3 |
+| 1 | Shipping: Shippo vs Shopify native | Decided, recommendation ready to send (Jordan sends after the code phases) | Blocks 2 | L5 (8B-3 superseded) |
 | 2 | Free shipping threshold | Mechanism decided, needs a dollar number from Chris | Blocked by 1 | Phase 9 |
 | 3 | Promotions + homepage popup | Architecture solved, needs two answers from Chris | None | Phase 9 |
 | 4 | Cart upsells A and B | Priced, not sent | Sold or not before any work | Phase 10 |
-| 5 | Hero image, reviews, blank photos | Hero photo received, rest waiting on client | None | 8C-B |
-| 6 | Chris's Dec 7 change log (in-stock ice rods) | Code and import file built, Jordan runs Shopify and Sanity steps | None | 8C-A |
+| 5 | Hero image, reviews, blank photos | Hero confirmed by Chris, Seafoam and Titanium Chrome photos in. Reviews still waiting | None | 8C-B |
+| 6 | Chris's Dec 7 change log (in-stock ice rods) | Done (8C-A) | None | 8C-A |
+| 7 | The 19-item "Confirm with Chris" list, reconciled with his Dec 19 and 20 replies | 9 resolved, 3 partly, 7 open | None | L1A (this file), open ones before L4 |
+
+---
+
+## 7. "Confirm with Chris" list, reconciled (Dec 22)
+
+The 19 questions from `handoffs/phase-08c-b2-preview-push.md`, checked against Chris's replies of Dec 19 (9:24 AM and 11:57 AM) and Dec 20 (8:40 PM). Numbers match that handoff.
+
+### Resolved (9)
+| # | Question | Answer |
+|---|---|---|
+| 1 | "Starting at" = lowest in-stock rod per series | Dec 19: "corrected prices ... all check out" |
+| 2 | Hole Hog at $119.99 (listings and builder base) | Dec 19: Hole Hog custom builds start at $119.99, prices check out |
+| 3 | Hog Whip builder base $119.99 | Dec 19: yes |
+| 7 | "Panfish Carbon" renamed to Carbon Crush in the copy | Dec 19: the rename checks out. He asked for "Panger" to "Hog Whip" in the Carbon Crush description: done in Studio by Jordan |
+| 8 | Walleye Spinning "Coming soon" on the in-stock page | Dec 19: no Coming soon, list it as available. L1A removes the in-stock Coming soon option, L1B adds the empty series state. Listings still owed (open list below) |
+| 12 | Blank colors per series | Dec 19 list, entered in Studio by Jordan: Hole Hog Black, Seafoam, Chartreuse Yellow, Glow. Hog Whip and Ice Reaper Black, Hot Pink, Neon Green, Neon Orange. Carbon Crush Black, Metallic Blue. Eyece Commander Black, Titanium Chrome. (Matte Black = Black, Neon Pink = Hot Pink, Glow in the Dark = Glow, Chartreuse = Chartreuse Yellow, Cobalt Blue = Metallic Blue) |
+| 14 | Seafoam and Titanium Chrome were color guesses | Photos received (Titanium Chrome close-up Dec 19) and in the builder. Jordan: check the two swatch hexes still match the new photos |
+| 17 | Lead time "4 to 5 weeks" | Dec 19: correct. The CMS `builder-defaults` command now writes 4 to 5 weeks too, so a rerun can't undo it |
+| 18 | Returns text, final sale | Dec 19: correct |
+
+### Partly resolved (3)
+| # | Question | Where it stands |
+|---|---|---|
+| 4 | Bass Spinning ($234.99 / $239.99) and Panfish Spinning ($229.99) at old listing prices | Covered only by the general "prices all check out". Not confirmed one by one. Fine to treat as yes unless the final review says otherwise |
+| 5 | Are all 57 old listings still for sale? | Dec 20 removal list received: 30 of 57 marked (L1A contact sheet). Waiting on Chris to confirm the contact sheet before Jordan deletes |
+| 9 | Ice Reaper Coming soon in the builder and in-stock | In-stock: no Coming soon (Dec 19), goes live with an empty state until listings arrive. Builder: stays Coming soon until Chris sends the Ice Reaper builder base price (Jordan's call, Dec 20) |
+
+### Still open (7)
+| # | Question | Note |
+|---|---|---|
+| 6 | Keep the long product titles? | Not answered |
+| 10 | Bass Casting, Musky Casting, Musky Spinning hidden | Not answered. Stay hidden |
+| 11 | Ice lengths flat price | Not answered. Stays flat |
+| 13 | Grip names (Cork Split 1, 2, 3 style) | Not answered |
+| 15 | Sticker 20 characters, no font choice | Not answered |
+| 16 | No notes field on custom builds | Not answered |
+| 19 | Contact page phone, hours "8am - 4pm M-F", location "Stevens Point, WI" | Jordan sends Chris this with shipping and tax after the code phases |
+
+### Also open from the Dec 19 and 20 replies
+- Ice Reaper builder base price (builder stays Coming soon until then).
+- Ice Reaper and Walleye Spinning in-stock listings: Chris sends photos, specs, prices.
+- Reels: Jordan is loading them in Shopify.
+- Shipping recommendation (item 1), tax and contact info: Jordan sends after the code phases. Setup is an L5 Jordan action.
+- The auto-remove question (Dec 20) is answered by the build: L1B (sold rods drop off on revalidate) and L2 (webhook, within seconds).
 
 ---
 
@@ -238,10 +283,12 @@ For whenever the next email or call happens. The numbered questions are the buil
 5. Cart upsells: yes or no on A, B, or both
 
 **Owed after Dec 7:**
-- Ice Reaper colors
+- ~~Ice Reaper colors~~ (Dec 19, see item 7)
 - The extra reels he mentioned
 - The fuller change list he said was coming
 - Camera original of the hero photo
+
+**Reconciled Dec 22:** item 7 has the current state of the 19-item "Confirm with Chris" list.
 
 **Already owed, from `plan.md`:**
 - Question 13: contact page phone, location, hours

@@ -1,6 +1,6 @@
 # C&J Custom Rods: Finish Plan + Rod Builder Build
 
-**Last updated:** Dec 21, 2026 (Launch track planned, replaces 8B-3)
+**Last updated:** Dec 22, 2026 (L1A done in code)
 **How this runs:** one phase per Claude Code session in VS Code, following `CLAUDE.md` at the repo root: read the docs, give the rundown, work on a phase branch, write a handoff to `docs/build/handoffs/`, update the tracker below.
 
 **Decisions locked Nov 17:**
@@ -38,7 +38,7 @@ Update the Status and Handoff columns at the end of every phase.
 | 8D-alt | Rod photo blend fix: `mix-blend-multiply` on rod cards and the rod gallery instead of background removal (photo cleanup 8D-1/8D-2 parked, 8D-1 branch not merged) | 8C-B2 | Done (Jordan checks in the browser) | `handoffs/phase-08d-alt-blend.md` |
 | 8B-3 | Launch: Shopify tax and shipping, reel toggles, launch checklist, analytics events | 8C-B | Superseded by the Launch track (L1A to L5). Items mapped in "Launch track" below | |
 | L0 | Launch track planning (this plan section) | 8D-alt | Done | none (planning only, see the Launch track section) |
-| L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Not started | |
+| L1A | Housekeeping and in-stock tools: CMS deploy check, inStockStatus comingSoon removal, removal contact sheet and delete list (Jordan deletes by hand), inventory audit from a product export CSV, 19-item reconcile | L0 + product export CSV + sanity deploy status | Done in code (Jordan: send Chris the contact sheet, delete after he confirms, set the 2 test-quantity rods to 1, `sanity deploy`, run `in-stock-live --confirm`) | `handoffs/phase-l1a-instock-tools.md` |
 | L1B | Stock states: no Coming soon, empty series state, availableForSale only, newest-first sort, sold page, sold rods in the cart | L1A | Not started | |
 | L2 | Auto-remove on sale: Shopify webhook route with HMAC, cache tags, Flow recipe and webhook docs | L1B | Not started | |
 | L3A | Launch prep: site URL, sitemap and robots, metadata and OG, 404, old-site redirects | L2 + old URL list | Not started | |
@@ -354,6 +354,8 @@ Planned Dec 21, 2026 from Chris's Dec 19 and 20 replies. Replaces 8B-3. Phases 9
 **Done when:** the contact sheet opens with photos and the right REMOVE marks, `delete-list.md` matches Chris's list with a working admin link per rod, the audit report is written from the CSV (including the rods-at-0 section), the reconcile list is written, `scripts/input/` is gitignored, and the CMS branch is ready to deploy.
 
 **Jordan actions:** send Chris the contact sheet, delete the rods on `delete-list.md` by hand in Shopify admin after he confirms (permanent), fix the flagged rods in the bulk editor, `sanity deploy`, run the CMS patch command.
+
+**As built:** all seven tasks done on `phase-l1a-instock-tools` in both repos. Contact sheet: 57 rods across 8 visible series, 30 marked to remove, order stable across runs. Audit: 57 rods, 2 flagged (Hole Hog #3 and Panfish Spinning #1 at quantity 4, Jordan's test quantities, he sets them to 1), none at 0. Reconcile in `open-items.md` item 7: 9 resolved, 3 partly, 7 open. The CMS patch command is `in-stock-live` (dry run by default, `--confirm` writes, drafts included). Extra: the `builder-defaults` lead time default now says 4 to 5 weeks, and `in-stock-status` no longer maps Ice Reaper to Coming soon. Details in `handoffs/phase-l1a-instock-tools.md`.
 
 ### L1B: Stock states (frontend)
 

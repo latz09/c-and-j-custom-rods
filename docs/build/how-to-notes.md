@@ -228,3 +228,23 @@ Rod images on the in-stock cards (`RodCard`) and the rod product gallery (`Produ
 ### Editing photos in Shopify [Chris]
 Use "Color background" with white, never transparent. Shopify stores the edit as a JPG and a transparent JPG turns black. Already in `guide-chris.md`, Product photos.
 
+## In-stock tools and the end of in-stock Coming soon (Phase L1A)
+
+### In-Stock Rods Status is now Live or Hidden [Both]
+- Coming soon is gone from In-Stock Rods Status in Studio (after `sanity deploy`). A live series with no rods will show a "none available right now" state instead (built in L1B). Until L1B merges, the site still shows the old Coming soon card for an empty series.
+- Builder Status still has Coming soon. Ice Reaper stays Coming soon in the builder until Chris sends its base price.
+- `node scripts/migrate-builder-data.mjs in-stock-live` (CMS repo) lists every series still on Coming soon. It writes nothing unless you add `--confirm`. It also catches drafts, because publishing an old draft would bring Coming soon back. [Jordan]
+
+### Contact sheet and delete list [Jordan]
+- `node --env-file=.env.local scripts/instock/contact-sheet.mjs` (read only) numbers each series' rods in the exact order the series page shows them and marks the rods on `scripts/instock/removal-list.json`. Writes `scripts/output/contact-sheet.html` (for Chris) and `scripts/output/delete-list.md` (admin link per rod).
+- The numbers are only true for the catalog on the day it runs. Shopify returns the series grid in its own default order (no sort), so adding or deleting rods shifts them. Rerun it before using an old sheet. After L1B the grid is newest first and this numbering is no longer needed.
+- Deleting in Shopify is permanent. Only delete after Chris confirms the sheet.
+
+### Inventory audit [Jordan]
+- `node scripts/instock/inventory-audit.mjs` reads `scripts/input/products_export.csv` (Shopify admin > Products > Export, all products, all fields). No API. Writes `scripts/output/inventory-audit.md`: rods that are not tracked, not quantity 1, or set to keep selling at 0, plus rods at 0.
+- `scripts/input/` and `scripts/output/` are gitignored. The export is the whole catalog: never commit it.
+- Run the contact sheet first so the audit can mark rods that are about to be deleted.
+
+### One of a kind rods [Both]
+- Every in-stock rod should be: inventory tracked, quantity 1, "Continue selling when out of stock" off. That is what makes a sold rod hit 0 and drop off the site. A rod left at a higher quantity keeps selling.
+
