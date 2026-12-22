@@ -1,6 +1,12 @@
+import { oldSiteRedirects } from './data/redirects/oldSiteRedirects.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
+	// Old-site URLs to new routes, 308. The build fails if a rule could catch a non-old-site path.
+	async redirects() {
+		return oldSiteRedirects();
+	},
 	images: {
 		remotePatterns: [
 			{
