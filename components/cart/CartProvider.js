@@ -22,8 +22,12 @@ import { fetchCartWithTimeout } from '@/lib/cart/cartHelpers';
 
 const CartContext = createContext(null);
 
-// Shown when a cart action call itself fails (network drop, server error).
+// Shown when a cart action call itself fails (network drop, server error). An add may still
+// have gone through then, so the add messages ask the customer to check the cart first.
 const CART_FAILED_MESSAGE = 'Could not update your cart. Please try again.';
+const ADD_FAILED_MESSAGE = 'Could not add to cart. Please open your cart to check before trying again.';
+const BUILD_ADD_FAILED_MESSAGE =
+	'Could not add your build to the cart. Please open your cart to check before trying again.';
 
 // After a failed change, wait this long before re-reading the cart: a change that timed out on
 // our side often still finishes at Shopify a moment later, and an instant re-read misses it.
@@ -88,7 +92,7 @@ export function CartProvider({ children }) {
 	// it lands). If that read fails too, the last known cart stays on screen. The cart cookie is
 	// never cleared here.
 	const run = useCallback(
-		(action, { openOnSuccess = false } = {}) =>
+		(action, { openOnSuccess = false, failedMessage = CART_FAILED_MESSAGE } = {}) =>
 			new Promise((resolve) => {
 				startTransition(async () => {
 					setError(null);
@@ -97,10 +101,10 @@ export function CartProvider({ children }) {
 						res = await action();
 					} catch (err) {
 						console.error('Cart action failed:', err);
-						res = { cart: null, error: CART_FAILED_MESSAGE };
+						res = { cart: null, error: failedMessage };
 					}
 					if (!res || res.error) {
-						setError(res?.error || CART_FAILED_MESSAGE);
+						setError(res?.error || failedMessage);
 						await new Promise((r) => setTimeout(r, REREAD_DELAY_MS));
 						await refreshCart();
 						resolve(false);
@@ -117,13 +121,13 @@ export function CartProvider({ children }) {
 
 	// lines: [{ variantId, quantity?, attributes? }]
 	const addLines = useCallback(
-		(lines) => run(() => addToCartAction(lines), { openOnSuccess: true }),
+		(lines) => run(() => addToCartAction(lines), { openOnSuccess: true, failedMessage: ADD_FAILED_MESSAGE }),
 		[run],
 	);
 
 	// config: the builder picks. The server validates and prices it, then adds both build lines.
 	const addBuild = useCallback(
-		(config) => run(() => addBuildToCart(config), { openOnSuccess: true }),
+		(config) => run(() => addBuildToCart(config), { openOnSuccess: true, failedMessage: BUILD_ADD_FAILED_MESSAGE }),
 		[run],
 	);
 

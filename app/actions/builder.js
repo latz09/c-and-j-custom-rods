@@ -30,6 +30,10 @@ function cleanConfig(raw) {
  * The client sends only its picks. The catalog, pricing rules and every price are fetched fresh
  * here, so nothing the browser says about money is trusted. Returns { cart, error }.
  */
+// A throw (timeout, Shopify or Sanity unreachable) leaves the result unknown: ask the customer to check first.
+const BUILD_ADD_UNKNOWN_MESSAGE =
+	'Could not add your build to the cart. Please open your cart to check before trying again.';
+
 export async function addBuildToCart(rawConfig) {
 	try {
 		const config = cleanConfig(rawConfig);
@@ -81,6 +85,6 @@ export async function addBuildToCart(rawConfig) {
 		return await addLinesToCart(lines);
 	} catch (err) {
 		console.error('addBuildToCart failed:', err);
-		return fail('Could not add your build to the cart.');
+		return fail(BUILD_ADD_UNKNOWN_MESSAGE);
 	}
 }

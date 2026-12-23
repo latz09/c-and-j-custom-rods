@@ -14,7 +14,11 @@ import {
 	addLinesToCart,
 } from '@/lib/cart/cartServer';
 
-// Every action returns { cart, error }. The client never sees userErrors raw.
+// Every action returns { cart, error }.
+// A Shopify rejection (userErrors) shows Shopify's own message. A throw (timeout, Shopify
+// unreachable) leaves the result unknown, so the add message asks the customer to check first.
+const ADD_UNKNOWN_MESSAGE = 'Could not add to cart. Please open your cart to check before trying again.';
+const UPDATE_FAILED_MESSAGE = 'Could not update your cart. Please try again.';
 
 // Current cart, or { cart: null } if none / expired.
 export async function getCartAction() {
@@ -51,8 +55,9 @@ export async function addToCartAction(lines) {
 
 		return await addLinesToCart(input);
 	} catch (err) {
+		// A throw here (timeout, Shopify unreachable) means the add may still have gone through.
 		console.error('addToCartAction failed:', err);
-		return fail('Could not add to cart.');
+		return fail(ADD_UNKNOWN_MESSAGE);
 	}
 }
 
@@ -67,11 +72,11 @@ export async function updateCartLineAction(lineId, quantity) {
 				? await cartLinesUpdate(cartId, [{ id: lineId, quantity }])
 				: await cartLinesRemove(cartId, [lineId]);
 
-		if (!res.cart) return fail(firstError(res.userErrors) || 'Could not update cart.');
+		if (!res.cart) return fail(firstError(res.userErrors) || UPDATE_FAILED_MESSAGE);
 		return ok(res.cart);
 	} catch (err) {
 		console.error('updateCartLineAction failed:', err);
-		return fail('Could not update cart.');
+		return fail(UPDATE_FAILED_MESSAGE);
 	}
 }
 
@@ -91,11 +96,11 @@ export async function updateCartLinesAction(lineIds, quantity) {
 					)
 				: await cartLinesRemove(cartId, lineIds);
 
-		if (!res.cart) return fail(firstError(res.userErrors) || 'Could not update cart.');
+		if (!res.cart) return fail(firstError(res.userErrors) || UPDATE_FAILED_MESSAGE);
 		return ok(res.cart);
 	} catch (err) {
 		console.error('updateCartLinesAction failed:', err);
-		return fail('Could not update cart.');
+		return fail(UPDATE_FAILED_MESSAGE);
 	}
 }
 
@@ -105,10 +110,10 @@ export async function removeCartLinesAction(lineIds) {
 		if (!cartId) return fail('No cart.');
 
 		const res = await cartLinesRemove(cartId, lineIds);
-		if (!res.cart) return fail(firstError(res.userErrors) || 'Could not update cart.');
+		if (!res.cart) return fail(firstError(res.userErrors) || UPDATE_FAILED_MESSAGE);
 		return ok(res.cart);
 	} catch (err) {
 		console.error('removeCartLinesAction failed:', err);
-		return fail('Could not update cart.');
+		return fail(UPDATE_FAILED_MESSAGE);
 	}
 }
