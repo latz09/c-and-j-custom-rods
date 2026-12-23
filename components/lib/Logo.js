@@ -13,8 +13,8 @@ const Logo = ({ className, url, variant = 'vertical' }) => {
 	const LogoComponent = logos[variant] || VerticalLogo;
 
 	return (
-		<Link href={url || '/'} className='z-[9999] block h-'>
-			<LogoComponent className={className} />
+		<Link href={url || '/'} aria-label='C & J Custom Rods home' className='z-[9999] block h-'>
+			<LogoComponent className={className} aria-hidden='true' />
 		</Link>
 	);
 };

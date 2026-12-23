@@ -38,15 +38,23 @@ const SuccessOnWater = ({ data }) => {
 
 	if (!images?.length) return null;
 
-	const canPrev = offset > 1;
-	const canNext = offset < maxOffset - 1;
-
 	const pages = step > 0 ? Math.round(maxOffset / step) + 1 : 1;
 	const activePage =
 		step > 0 ? Math.min(pages - 1, Math.max(0, Math.round(offset / step))) : 0;
 
 	const prev = () => setOffset((o) => Math.max(0, o - step));
 	const next = () => setOffset((o) => Math.min(maxOffset, o + step));
+
+	// Keyboard: the slider takes focus and moves one photo per arrow key.
+	const onKeyDown = (e) => {
+		if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			prev();
+		} else if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			next();
+		}
+	};
 
 	const onDragEnd = (_, info) => {
 		if (step === 0) return;
@@ -64,7 +72,15 @@ const SuccessOnWater = ({ data }) => {
 
 			<div className='space-y-1 lg:space-y-1.5'>
 				<div className='md:mr-[calc(-50vw+50%)]'>
-					<div ref={containerRef} className='overflow-hidden'>
+					<div
+						ref={containerRef}
+						tabIndex={0}
+						role='region'
+						aria-roledescription='carousel'
+						aria-label={`${heading || 'Photos'}: use the left and right arrow keys to move through the photos`}
+						onKeyDown={onKeyDown}
+						className='overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark'
+					>
 						<motion.div
 							ref={trackRef}
 							className='flex gap-1.25'

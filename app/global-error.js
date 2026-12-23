@@ -25,6 +25,9 @@ export default function GlobalError({ error, reset }) {
 
 	return (
 		<html lang='en'>
+			<head>
+				<title>Something went wrong | C &amp; J Custom Rods</title>
+			</head>
 			<body className='min-h-screen'>
 				<main className='section-x-padding py-5 flex flex-col items-center text-center'>
 					<p className='text-paragraph font-[600]'>C &amp; J Custom Rods</p>

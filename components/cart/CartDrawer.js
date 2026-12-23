@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
@@ -26,6 +26,7 @@ export default function CartDrawer() {
 			? 'An item in your cart is no longer available. Remove it to check out.'
 			: `${unavailableCount} items in your cart are no longer available. Remove them to check out.`;
 	const [checkingOut, setCheckingOut] = useState(false);
+	const panelRef = useRef(null);
 
 	// Back button from Shopify checkout restores this page from the bfcache with the button
 	// still in its "checking" state.
@@ -56,10 +57,39 @@ export default function CartDrawer() {
 		window.location.assign(url);
 	}
 
-	// Lock page scroll and close on Escape while open.
+	// While open: lock page scroll, close on Escape, move focus into the drawer and keep Tab inside
+	// it, then hand focus back to whatever opened it (the cart button) on close.
 	useEffect(() => {
 		if (!isOpen) return;
-		const onKey = (e) => e.key === 'Escape' && closeCart();
+		const opener = document.activeElement;
+		const focusables = () => [
+			...(panelRef.current?.querySelectorAll(
+				'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+			) || []),
+		];
+		panelRef.current?.querySelector('button[aria-label="Close cart"]')?.focus({ preventScroll: true });
+		const onKey = (e) => {
+			if (e.key === 'Escape') {
+				closeCart();
+				return;
+			}
+			if (e.key !== 'Tab') return;
+			const items = focusables();
+			if (!items.length) return;
+			const first = items[0];
+			const last = items[items.length - 1];
+			const current = document.activeElement;
+			if (!panelRef.current?.contains(current)) {
+				e.preventDefault();
+				first.focus();
+			} else if (e.shiftKey && current === first) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && current === last) {
+				e.preventDefault();
+				first.focus();
+			}
+		};
 		document.addEventListener('keydown', onKey);
 		// html is the page scroller here (it carries overflow-x hidden), so lock both.
 		const html = document.documentElement;
@@ -71,6 +101,7 @@ export default function CartDrawer() {
 			document.removeEventListener('keydown', onKey);
 			document.body.style.overflow = prevBody;
 			html.style.overflow = prevHtml;
+			if (opener instanceof HTMLElement && document.contains(opener)) opener.focus({ preventScroll: true });
 		};
 	}, [isOpen, closeCart]);
 
@@ -90,6 +121,7 @@ export default function CartDrawer() {
 
 					<motion.aside
 						key='cart-panel'
+						ref={panelRef}
 						role='dialog'
 						aria-modal='true'
 						aria-label='Shopping cart'
