@@ -57,28 +57,26 @@ export default async function handler(req, res) {
 
 	// Always notify the business owner. Reply-To is the lead's own address,
 	// so hitting "Reply" in their inbox goes straight to the person who submitted.
-	const emailsToSend = [
-		resend.emails.send({
-			from: `${branding.name} Website <forms@mail.latzwebdesign.com>`,
-			to: process.env.CLIENT_EMAIL,
-			replyTo: formData.email,
-			subject: clientConfig.messaging.clientEmailSubject(formData.name),
-			react: (
-				<ClientNotificationEmail
-					branding={branding}
-					fields={clientConfig.formFields}
-					formData={formData}
-					messaging={clientConfig.messaging}
-					timestamp={timestamp}
-				/>
-			),
-		}),
-	];
+	const notificationPromise = sendEmail('notification email', {
+		from: `${branding.name} Website <forms@mail.latzwebdesign.com>`,
+		to: process.env.CLIENT_EMAIL,
+		replyTo: formData.email,
+		subject: clientConfig.messaging.clientEmailSubject(formData.name),
+		react: (
+			<ClientNotificationEmail
+				branding={branding}
+				fields={clientConfig.formFields}
+				formData={formData}
+				messaging={clientConfig.messaging}
+				timestamp={timestamp}
+			/>
+		),
+	});
 
-	// Auto-response to the lead is a paid add-on — only send if the client's paid for it.
-	if (clientConfig.features?.autoResponseEmail) {
-		emailsToSend.push(
-			resend.emails.send({
+	// Auto-response to the lead is a paid add-on: only send if the client's paid for it.
+	// A failure here is logged but never fails the submission.
+	const autoResponsePromise = clientConfig.features?.autoResponseEmail
+		? sendEmail('auto-response email', {
 				from: `${branding.name} <forms@mail.latzwebdesign.com>`,
 				to: formData.email,
 				replyTo: branding.contactInfo.email,
@@ -92,13 +90,8 @@ export default async function handler(req, res) {
 						timestamp={timestamp}
 					/>
 				),
-			}),
-		);
-	}
-
-	const emailPromise = Promise.all(emailsToSend).catch((error) => {
-		console.error('Error sending emails:', error);
-	});
+			})
+		: Promise.resolve(true);
 
 	let sanityResult = null;
 	try {
@@ -108,10 +101,17 @@ export default async function handler(req, res) {
 			sentAt: new Date().toISOString(),
 		});
 	} catch (sanityError) {
-		console.error('Error storing data in Sanity:', sanityError);
+		logFailure('Sanity save', sanityError);
 	}
 
-	await emailPromise;
+	const [notificationSent] = await Promise.all([notificationPromise, autoResponsePromise]);
+
+	// C&J never got the lead: tell the visitor so they can call or retry.
+	// No message, so the form shows its existing fallback error text.
+	// A saved Sanity doc is kept either way.
+	if (!notificationSent) {
+		return res.status(502).json({ success: false });
+	}
 
 	return res.status(200).json({
 		success: true,
@@ -119,5 +119,31 @@ export default async function handler(req, res) {
 			? 'Form submitted successfully'
 			: 'Form submitted successfully, but encountered an error storing data.',
 		data: sanityResult,
+	});
+}
+
+// Resend's send() usually returns { data, error } instead of throwing, so both
+// paths count as a failure. Resolves true when the email was accepted.
+async function sendEmail(label, payload) {
+	try {
+		const result = await resend.emails.send(payload);
+		if (result?.error) {
+			logFailure(label, result.error);
+			return false;
+		}
+		return true;
+	} catch (error) {
+		logFailure(label, error);
+		return false;
+	}
+}
+
+// Name, message and status only. Never the error object or form data, which
+// can hold the visitor's name, email or message.
+function logFailure(label, error) {
+	console.error(`[contact form] ${label} failed`, {
+		name: error?.name,
+		message: error?.message,
+		status: error?.statusCode ?? error?.status,
 	});
 }
