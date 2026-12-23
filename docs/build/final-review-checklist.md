@@ -14,7 +14,7 @@ Please check on a computer first, then on your phone (the last section).
 
 - **Shipping and tax:** UPDATE BEFORE SENDING (what the checkout should charge for shipping and tax, so you know what to expect at checkout)
 - **Store password:** UPDATE BEFORE SENDING (the store password). The store stays password protected until it's transferred to you, so checkout asks for this password before it opens. You'll need it for the test order in section 13.
-- **Ice Reaper in the builder:** UPDATE BEFORE SENDING (right now it shows "Coming Soon!" in the builder and can't be built yet, because we still need its builder base price from you)
+- **Ice Reaper in the builder:** UPDATE BEFORE SENDING (right now it shows "Coming Soon!" in the builder and can't be built yet, because we still need its builder base price from you). **Jordan: if Ice Reaper is live before sending, take "Coming Soon" out of section 9 and add an Ice Reaper line to section 10's blank colors: Black, Hot Pink, Neon Green, Neon Orange.**
 
 ---
 
@@ -112,10 +112,11 @@ Notes:
 Build at least one rod in each ice series. Go through every step.
 
 - [ ] **Blank colors:** we updated these on Dec 22 to match your Dec 19 list. Please check each series shows exactly the blanks you offer:
-  - [ ] Hole Hog: Black, Seafoam, Chartreuse Yellow, Glow
-  - [ ] Hog Whip: Black, Hot Pink, Neon Green, Neon Orange
-  - [ ] Carbon Crush: Black, Metallic Blue
+  - [ ] Hole Hog: Black (your Matte Black), Seafoam, Chartreuse Yellow (your Chartreuse), Glow (your Glow in the Dark)
+  - [ ] Hog Whip: Black, Hot Pink (your Neon Pink), Neon Green, Neon Orange
+  - [ ] Carbon Crush: Black, Metallic Blue (your Cobalt Blue)
   - [ ] Eyece Commander: Black, Titanium Chrome
+  - Some blanks have a different name on the site than on your list (your name is in parentheses). Tell us if you'd rather the site use your names.
 - [ ] Rod lengths are the ones you offer
 - [ ] Thread colors (main and accent) are right, and the color swatches look close to the real thread
 - [ ] Grip choices are right
@@ -169,7 +170,7 @@ This is a pretend order: no money changes hands. **Please use a custom build for
 - [ ] Shipping and tax look right (see "Before you start")
 - [ ] The order goes through and you see the thank-you page
 - [ ] You get the order email, and it lists the build picks
-- [ ] The order shows in your Shopify admin with every pick on it, so you'd know what to build
+- [ ] UPDATE BEFORE SENDING (keep only if Chris can log in to Shopify by then, otherwise Jordan sends him a screenshot of the order): The order shows in your Shopify admin with every pick on it, so you'd know what to build
 
 Notes:
 
