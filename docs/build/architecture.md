@@ -49,7 +49,6 @@ components/
   layout/, modals/, ui/, animations/, seo/
 data/queries/           one GROQ query per file, export name = filename
   builder/ pages/ rodSeries/ seo/ navigation/ globalCta/ testimonials/
-data/set-up/            Sanity Studio layout config (SanitySetup.js, SEOSetup.js)
 lib/builder/            pricing, validation, order attributes, constants (pure functions)
 lib/cart/               cartServer (cookie + add logic), cartHelpers (formatting, grouping)
 lib/seo/, lib/gallery/
@@ -113,6 +112,18 @@ Both are tagged `builder` (`getProductUrl` returns null for them so they never g
 - `components/cart/CartProvider.js` holds cart state and drawer open state on the client. `CartDrawer` renders groups from `groupCartLines` (`lib/cart/cartHelpers.js`): lines sharing a `_buildId` attribute render as one `CartBuildItem`, everything else as `CartLineItem`.
 - Attributes starting with `_` are hidden from customers (`visibleAttributes`).
 - Checkout: the drawer links to the cart's `checkoutUrl` (Shopify hosted).
+- Timeouts (L3B): every server Shopify call gives up after 8 seconds (`SHOPIFY_TIMEOUT_MS` in `utils/shopify/shopifyFetch.js`) and throws. A page failure shows `app/error.js` (branded, retry refetches from the server). A root layout failure (the Sanity SEO settings or nav read) shows `app/global-error.js` (minimal, own html and body, no fetches).
+- Cart failures never reach an error page. `CartProvider.run()` never throws: a failed change shows an inline message (below the Add to cart button, or in the drawer), is never retried, and the cart is re-read after 1.5 seconds so a change that went through at Shopify anyway shows up. The cookie is kept. When an add's result is unknown (timeout, Shopify unreachable) the message asks the customer to open the cart and check before trying again. A Shopify rejection shows Shopify's own message. Quantity changes send the final quantity, so a retry is safe.
+- Drawer accessibility: focus moves to Close when it opens, Tab stays inside, Escape closes and focus goes back to the cart button.
+
+### Analytics events (L3B, `track()` from `@vercel/analytics`)
+| Event | Where | Properties | When |
+|---|---|---|---|
+| `Builder - Step Completed` | `BuilderShell.js` | `series`, `step` | First time each step gets a pick, once per visit |
+| `Cart - Build Added` | `AddBuildToCartButton.js` | `series`, `type` | Only after the add succeeds |
+| `Cart - In-Stock Rod Added` | `ProductSpecsAndCta.js` via `AddToCartButton` `trackEvent` | `series`, `rod` | Only after the add succeeds |
+| `Cart - Checkout Click` | `CartDrawer.js` | `items`, `subtotal` | On click, before the cart refresh and redirect (`track()` only queues, never waits) |
+- No picks and no sticker text are ever sent. Two properties per event (the Pro limit). Vercel records custom events only on Pro or Enterprise; the project is on Hobby until launch.
 
 ## 7. The builder
 
@@ -187,5 +198,5 @@ Names only. Values live in `.env.local` locally and in Vercel.
 ## 12. Known loose ends
 
 - `components/sections/contact/ContactFormPlaceholder.js` is unused.
-- The Studio CMS guide link is `cmsGuideUrl=""` in the CMS repo's `sanity.config.jsx` (line 57), so the button goes nowhere until a URL is set. `data/set-up/SanitySetup.js` and `SEOSetup.js` in this repo are unused starter files that point at `/static/cms-guide.pdf`, which does not exist.
+- The Studio CMS guide link is `cmsGuideUrl=""` in the CMS repo's `sanity.config.jsx` (line 57), so the button goes nowhere until a URL is set.
 - `HIDE_EMPTY_STOCK_MESSAGING` and tax, shipping and payments setup are Phase 8B-3.

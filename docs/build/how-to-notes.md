@@ -325,3 +325,23 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 ### Sold page and other 404s [Jordan]
 - Dynamic 404s (a sold rod, an unknown reel, apparel or builder page) render in the browser, not in the server HTML. Status 404 and noindex are correct. Accepted for launch: a Next 15.5 behavior. Recheck after a Next upgrade. Unknown plain URLs (`/anything`) render on the server.
 - A for-sale rod should never show the sold page because of a Shopify problem: an error, timeout or throttled answer throws and shows the error page. Only a clean Shopify answer with no product shows the sold page. If you test locally after archiving and restoring a rod, delete `.next` first: an old cached "sold" answer can show once.
+
+## L3B: errors, cart failures, analytics, review checklist
+
+### When Shopify or Sanity is down [Both]
+- A page that can't load shows "Something went wrong" with a Try again button. Shopify calls give up after 8 seconds. A sold rod's page still shows the sold page only when Shopify answers cleanly with no product, never during an outage.
+- If the whole site layout can't load (Sanity down), a plain "Something went wrong" page shows with no menu. Try again reloads it once Sanity is back.
+
+### Cart messages [Both]
+- If an add to cart times out, the customer sees "Could not add to cart. Please open your cart to check before trying again." (or the build version). The add may still have gone through, so the cart re-reads itself after 1.5 seconds and again when opened. Nothing is retried automatically.
+- If a customer adds the same custom build twice, they get two builds in the cart. That's on purpose (a second identical rod is a real order); they can remove one in the cart.
+- Quantity changes and removals that fail say "Could not update your cart. Please try again." Trying again is safe.
+
+### Analytics events [Jordan]
+- Four custom events: builder step completed, build added, in-stock rod added, checkout click. Names and properties are in `architecture.md` (Cart). They show in Vercel, Analytics, Events, but **only on Pro**. On Hobby they're sent and dropped. Check them after the move to Pro.
+- Never add a property with customer-typed text (sticker text, contact form) to an event.
+- Locally, `npm run dev` logs every event to the browser console (`[Vercel Web Analytics] [event] ...`). The Vercel analytics script 404s on localhost; that's expected.
+
+### Final review checklist [Jordan]
+- `docs/build/final-review-checklist.md`. Fill every UPDATE BEFORE SENDING line (preview link, shipping and tax, store password, Ice Reaper builder status), then delete the note at the top before sending to Chris.
+- The Shopify store password is on, so checkout currently stops at a password page. Turn it off or give Chris the password, and check the test payment gateway (card number 1) is on.
