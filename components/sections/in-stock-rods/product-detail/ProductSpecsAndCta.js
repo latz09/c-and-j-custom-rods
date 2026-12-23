@@ -8,6 +8,7 @@ export default function ProductSpecsAndCta({
 	descriptionHtml,
 	availableForSale,
 	variantId,
+	title,
 }) {
 	const orderedSpecs = [...specs].sort(
 		([keyA], [keyB]) =>
@@ -39,6 +40,7 @@ export default function ProductSpecsAndCta({
 				variantId={variantId}
 				disabled={!availableForSale}
 				className='mt-1.5 mb-2.5 lg:mb-2'
+				trackEvent={{ name: 'Cart - In-Stock Rod Added', series: seriesName ?? null, rod: title ?? null }}
 			/>
 
 			{shortDescription && (

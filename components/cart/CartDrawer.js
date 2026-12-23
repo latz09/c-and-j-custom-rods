@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import { useCart } from '@/components/cart/CartProvider';
 import CartLineItem from '@/components/cart/CartLineItem';
 import CartBuildItem from '@/components/cart/CartBuildItem';
@@ -42,6 +43,11 @@ export default function CartDrawer() {
 		e.preventDefault();
 		if (checkingOut) return;
 		setCheckingOut(true);
+		// Sent first, without waiting: track() only queues the event, so it never holds up checkout.
+		track('Cart - Checkout Click', {
+			items: totalQuantity,
+			subtotal: Number(cart?.cost?.subtotalAmount?.amount ?? 0),
+		});
 		const url = checkoutUrlAfterRefresh(await refreshCart(), cart);
 		if (!url) {
 			setCheckingOut(false);

@@ -1,6 +1,7 @@
 'use client';
 
-import { useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
+import { track } from '@vercel/analytics';
 import SanityImage from '@/components/ui/SanityImage';
 import { emptyBuildConfig } from '@/lib/builder/constants';
 import { getBuildPrice, getStickerMax } from '@/lib/builder/pricing';
@@ -64,6 +65,18 @@ const BuilderShell = ({ catalog, copy, rules, basePrice }) => {
 		{ key: 'sticker', done: !!config.stickerText?.trim(), required: false },
 	];
 	const currentIndex = steps.findIndex((s) => s.required && !s.done);
+
+	// Analytics: each step once per visit, the first time it gets a pick. Sends the step name only,
+	// never the pick or the sticker text. Changing a pick later sends nothing.
+	const trackedSteps = useRef(new Set());
+	const doneSteps = steps.filter((s) => s.done).map((s) => s.key).join(',');
+	useEffect(() => {
+		for (const step of doneSteps ? doneSteps.split(',') : []) {
+			if (trackedSteps.current.has(step)) continue;
+			trackedSteps.current.add(step);
+			track('Builder - Step Completed', { series: catalog.slug, step });
+		}
+	}, [doneSteps, catalog.slug]);
 	const isActive = (key) => {
 		const index = steps.findIndex((s) => s.key === key);
 		// Sections that aren't a step for this series (e.g. application on ice) are built but never shown.

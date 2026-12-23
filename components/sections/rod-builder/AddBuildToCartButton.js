@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { track } from '@vercel/analytics'
 import { validateBuild } from '@/lib/builder/validateBuild'
 import { useCart } from '@/components/cart/CartProvider'
 import CartIcon from '@/components/ui/CartIcon'
@@ -17,7 +18,10 @@ const AddBuildToCartButton = ({ config, catalog, rules, validation, hasBasePrice
     if (!result.valid) return
 
     // Opens the drawer on success; a failure shows below the button.
-    setFailed(!(await addBuild(config)))
+    const added = await addBuild(config)
+    setFailed(!added)
+    // Only after Shopify confirms the add. Series and rod type only: never the picks or the sticker text.
+    if (added) track('Cart - Build Added', { series: catalog.slug, type: catalog.applicationType })
   }
 
   const disabled = !validation.valid || !hasBasePrice || isPending

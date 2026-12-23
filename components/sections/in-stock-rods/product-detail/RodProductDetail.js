@@ -60,6 +60,7 @@ const RodProductDetail = ({
 						descriptionHtml={descriptionHtml}
 						availableForSale={availableForSale}
 						variantId={defaultVariant?.id}
+						title={title}
 					/>
 				</div>
 

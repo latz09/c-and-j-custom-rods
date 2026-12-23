@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { track } from '@vercel/analytics';
 import CartIcon from '@/components/ui/CartIcon';
 import { useCart } from '@/components/cart/CartProvider';
 
@@ -10,6 +11,8 @@ export default function AddToCartButton({
 	disabled = false,
 	onAddToCart,
 	className = '',
+	// Optional analytics event, sent only after the add succeeds: { name, ...properties }.
+	trackEvent,
 }) {
 	const { addLines, isPending, error } = useCart();
 	const [failed, setFailed] = useState(false);
@@ -20,7 +23,13 @@ export default function AddToCartButton({
 			return;
 		}
 		// addLines opens the drawer on success. A failure shows below the button.
-		setFailed(!(await addLines([{ variantId, quantity }])));
+		const added = await addLines([{ variantId, quantity }]);
+		setFailed(!added);
+		// Never on a failed or timed-out add (addLines resolves false then).
+		if (added && trackEvent) {
+			const { name, ...properties } = trackEvent;
+			track(name, properties);
+		}
 	};
 
 	const unavailable = disabled || !variantId;
