@@ -69,12 +69,19 @@
 - The customer sees an error when the form fails to reach the server or the server says no.
 - Gap: `resend.emails.send` returns `{ error }` instead of throwing on most failures (bad key, rejected address). The code only logs a thrown error, so a rejected email is not logged and the customer sees success. The Sanity save failure is logged (the Sanity error object may include the submitted fields). Not changed.
 
+## Contact form fix (follow-up, same branch)
+- `pages/api/submitContactForm.js`: every Resend send checks the returned `error` and a throw. Notification to C&J fails: 502 `{ success: false }`, so the form shows its existing fallback ("Something went wrong. Try again."). A saved Sanity doc is kept. Auto-response (off today) failing alone is logged, success still shown.
+- Sanity save fails but the notification sends: unchanged, 200 success with message "Form submitted successfully, but encountered an error storing data." The form ignores the message and shows "Message sent successfully!". The lead is only in C&J's inbox.
+- Logs are `[contact form] <what> failed` with `{ name, message, status }` only. No form fields, addresses or error objects.
+- Tested with stubbed Resend and Sanity (stubs outside the repo, deleted): success, returned error, thrown error, failed Sanity save, auto-response only failing (returned and thrown).
+- Checklist: store password line now says it stays on until the transfer and Chris needs it (no "turn it off"); checkout step 2 points to it. Same fix in `how-to-notes.md`.
+
 ## Unused variables
 Left as they are (Jordan's call). Session 1 list; session 2 notes: `RodProductDetail` description and tags, reviews `testimonials`, `Hero` `rodImage`, `RodCard` `CARD_IMAGE_SIZE`, `RodSeriesHero` `applicationType` and `slug`, and `SubmitContactForm` `err` are just leftover code. `canPrev` and `canNext` were removed with the carousel fix; `prev` and `next` are now used by the arrow keys. `Footer` `CopyRight` is the missing footer above.
 
 ## Jordan's steps
 1. **L5 Shopify setup first (L3B.5):** tax, shipping and real weights on rods and the Custom Rod Build variants, so Chris sees real checkout totals.
-2. Fill the UPDATE BEFORE SENDING lines in `docs/build/final-review-checklist.md`: preview link, shipping and tax, **store password** (checkout stops at the Shopify password page right now), Ice Reaper builder status. Check the test payment gateway is on (card number 1). Delete the note at the top.
+2. Fill the UPDATE BEFORE SENDING lines in `docs/build/final-review-checklist.md`: preview link, shipping and tax, **store password** (checkout stops at the Shopify password page, and it can't be turned off before the transfer), Ice Reaper builder status. Check the test payment gateway is on (card number 1). Delete the note at the top.
 3. Check the Vercel function duration limit (session 1 handoff).
 4. Push `phase-l3b-quality-pass`, check the Vercel preview (test list in the chat), merge into `master`.
 

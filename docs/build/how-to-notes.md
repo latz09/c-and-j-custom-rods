@@ -344,4 +344,4 @@ Use "Color background" with white, never transparent. Shopify stores the edit as
 
 ### Final review checklist [Jordan]
 - `docs/build/final-review-checklist.md`. Fill every UPDATE BEFORE SENDING line (preview link, shipping and tax, store password, Ice Reaper builder status), then delete the note at the top before sending to Chris.
-- The Shopify store password is on, so checkout currently stops at a password page. Turn it off or give Chris the password, and check the test payment gateway (card number 1) is on.
+- The Shopify store password is on, so checkout stops at a password page. It can't be turned off on a client transfer store before the transfer, so Chris needs the password: fill it in on the checklist before sending (never in the repo). Check the test payment gateway (card number 1) is on.

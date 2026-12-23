@@ -13,7 +13,7 @@ Please check on a computer first, then on your phone (the last section).
 ## Before you start
 
 - **Shipping and tax:** UPDATE BEFORE SENDING (what the checkout should charge for shipping and tax, so you know what to expect at checkout)
-- **Store password:** UPDATE BEFORE SENDING (Shopify's store password is on right now, so checkout stops at a password page. Either turn it off for the review or give Chris the password here)
+- **Store password:** UPDATE BEFORE SENDING (the store password). The store stays password protected until it's transferred to you, so checkout asks for this password before it opens. You'll need it for the test order in section 13.
 - **Ice Reaper in the builder:** UPDATE BEFORE SENDING (right now it shows "Coming Soon!" in the builder and can't be built yet, because we still need its builder base price from you)
 
 ---
@@ -156,7 +156,7 @@ Notes:
 This is a pretend order: no money changes hands. **Please use a custom build for this, not an in-stock rod.** An in-stock rod comes off the site once it's ordered, even in a test. If you do test with an in-stock rod, tell Jordan which one and he'll put it back.
 
 1. Build a custom rod and add it to the cart
-2. Open the cart and click Checkout
+2. Open the cart and click Checkout. If it asks for a password, enter the store password from "Before you start"
 3. Fill in a name, an address and an email you can check
 4. For payment, use:
    - Card number: **1**
